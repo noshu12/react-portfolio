@@ -1,0 +1,85 @@
+// Portfolio database schema.
+//
+// Local development uses SQLite (zero setup, works perfectly offline).
+// For deployment, switch `provider` to "postgresql" and point DATABASE_URL
+// at a free Supabase/Neon Postgres database — the models below are fully
+// portable (no SQLite-only types). Step-by-step instructions are in README.md.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id          Int      @id @default(autoincrement())
+  title       String
+  slug        String   @unique
+  description String
+  category    String   @default("Full-Stack") // Blockchain | Full-Stack | Data Engineering
+  techStack   String   @default("") // comma-separated
+  liveUrl     String   @default("")
+  codeUrl     String   @default("")
+  imageUrl    String   @default("")
+  videoUrl    String   @default("") // uploaded file (/uploads/...) or YouTube/Vimeo embed URL
+  featured    Boolean  @default(false) // featured = Selected Work, otherwise More Builds archive
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SkillCategory {
+  id        Int    @id @default(autoincrement())
+  name      String
+  skills    String @default("") // comma-separated
+  sortOrder Int    @default(0)
+}
+
+model Experience {
+  id        Int    @id @default(autoincrement())
+  role      String
+  org       String
+  period    String
+  bullets   String @default("") // one bullet per line
+  sortOrder Int    @default(0)
+}
+
+model Education {
+  id        Int    @id @default(autoincrement())
+  degree    String
+  school    String
+  period    String
+  bullets   String @default("")
+  sortOrder Int    @default(0)
+}
+
+model Certification {
+  id          Int    @id @default(autoincrement())
+  name        String
+  issuer      String @default("")
+  period      String @default("")
+  description String @default("")
+  sortOrder   Int    @default(0)
+}
+
+model Message {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  subject   String   @default("")
+  body      String
+  isRead    Boolean  @default(false)
+  emailSent Boolean  @default(false) // true only when Resend actually accepted the email
+  createdAt DateTime @default(now())
+}
+
+// Key/value site content edited from the admin panel:
+// name, tagline, heroIntro, about, email, github, linkedin, twitter,
+// availability, cvUrl, photoUrl
+model Setting {
+  key   String @id
+  value String @default("")
+}
