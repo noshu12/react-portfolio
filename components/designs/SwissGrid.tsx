@@ -11,7 +11,9 @@ import {
   FIELD_INFO,
   HoverMedia,
   MobileNav,
+  PortraitImage,
   ProjectLinks,
+  ProjectTitleLink,
   Reveal,
   SocialLinks,
   StatsRow,
@@ -25,15 +27,9 @@ const NAV: [string, string][] = [
   ["Record", "#record"],
   ["Contact", "#contact"],
 ];
-/* Preview mosaic: alternating 7 / 5 column project boxes. */
-const SPANS = [
-  "lg:col-span-7",
-  "lg:col-span-5",
-  "lg:col-span-5",
-  "lg:col-span-7",
-  "lg:col-span-7",
-  "lg:col-span-5",
-];
+/* Equal 6 / 6 project boxes: same width, diagram height and
+   bottom-aligned tags/links in every row. */
+const SPANS = Array.from({ length: 6 }, () => "lg:col-span-6");
 
 function SplitWord({ text, className = "", style }: { text: string; className?: string; style?: React.CSSProperties }) {
   return (
@@ -66,7 +62,7 @@ function SecHead({
         <span className="text-sm font-black tracking-widest" style={{ color: RED }}>
           {index}
         </span>
-        <h2 className="text-[clamp(2.1rem,5.4vw,4.5rem)] leading-[0.95] font-black tracking-[-0.03em] uppercase">
+        <h2 className="text-[clamp(1.875rem,5.4vw,4.5rem)] leading-[0.95] font-black tracking-[-0.03em] uppercase">
           {title}
         </h2>
         <p
@@ -287,33 +283,33 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
         <div className="min-[641px]:flex min-[641px]:items-start min-[641px]:justify-between min-[641px]:gap-10">
           <h1 aria-label={s.name} className="min-w-0 leading-[0.86] font-black tracking-[-0.035em] whitespace-nowrap uppercase min-[641px]:flex-1">
           <span className="hero-line">
-            <SplitWord text={firstName} className="text-[clamp(2.9rem,8.4vw,10.25rem)]" />
+            <SplitWord text={firstName} className="text-[clamp(2.375rem,8.4vw,10.25rem)]" />
           </span>
           <span className="hero-line d1">
-            <span className="text-[clamp(2.9rem,8.4vw,10.25rem)]">
+            <span className="text-[clamp(2.375rem,8.4vw,10.25rem)]">
               <SplitWord text={lastName} style={{ color: RED }} />
               <span className="text-[#111111]" aria-hidden="true">.</span>
             </span>
           </span>
         </h1>
-<figure className="swiss-photo mx-auto mt-8 w-full max-w-[300px] shrink-0 min-[641px]:mx-0 min-[641px]:mt-0 min-[641px]:w-[230px] lg:w-[320px] xl:w-[360px]">
+<figure className="swiss-photo mx-auto mt-6 w-full max-w-[230px] shrink-0 min-[641px]:mx-0 min-[641px]:mt-0 min-[641px]:w-[230px] lg:w-[300px] xl:w-[340px]">
             <div className="relative mr-3">
               <span className="absolute -right-3 -bottom-3 h-full w-full" style={{ background: RED }} aria-hidden="true" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <PortraitImage
                 src={s.photoUrl || "/noushad.jpg"}
                 alt={`Portrait of ${s.name}`}
+                priority
                 className="relative aspect-[4/5] w-full object-cover object-top grayscale contrast-110 lg:aspect-[4/4.4]"
               />
             </div>
-            <figcaption className="mt-5 flex flex-wrap justify-between gap-2 text-[11px] font-bold tracking-[0.2em] uppercase">
+            <figcaption className="mt-4 flex flex-wrap justify-between gap-2 text-[11px] font-bold tracking-[0.2em] uppercase">
               <span>Fig. 01 — The builder</span>
               <span style={{ color: RED }}>Est. proof</span>
             </figcaption>
           </figure>
         </div>
 
-        <div className="swiss-hero-sub mt-8 grid items-start gap-8 sm:mt-12 min-[641px]:grid-cols-2 min-[641px]:gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="swiss-hero-sub mt-6 grid items-start gap-6 sm:mt-10 min-[641px]:grid-cols-2 min-[641px]:gap-10 lg:grid-cols-12 lg:gap-12">
           <p className="text-[clamp(1.35rem,2.6vw,2.9rem)] leading-[1.12] font-semibold tracking-tight uppercase min-w-0 lg:col-span-5">
             {FIELD_INFO.map((f, i) => (
               <span key={f.name} className="block">
@@ -334,14 +330,14 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
             <div className="mt-7 flex flex-wrap gap-3">
               <a
                 href="#work"
-                className="group relative inline-flex min-h-[52px] flex-1 items-center justify-center overflow-hidden border-2 border-[#111111] bg-[#111111] px-6 text-[13px] font-extrabold tracking-[0.14em] text-white uppercase transition-colors duration-300 hover:border-[#e30613] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e30613] sm:flex-none"
+                className="group relative inline-flex min-h-[48px] flex-1 items-center justify-center overflow-hidden border-2 border-[#111111] bg-[#111111] px-3 text-[12px] font-extrabold tracking-[0.1em] whitespace-nowrap text-white uppercase transition-colors duration-300 hover:border-[#e30613] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e30613] sm:flex-none sm:px-6 sm:text-[13px] sm:tracking-[0.14em]"
               >
                 <span className="absolute inset-0 -translate-x-[101%] transition-transform duration-300 ease-out group-hover:translate-x-0" style={{ background: RED }} aria-hidden="true" />
                 <span className="relative z-10">Selected work ↓</span>
               </a>
               <CvButton
                 data={data}
-                className="group relative inline-flex min-h-[52px] flex-1 items-center justify-center overflow-hidden border-2 border-[#111111] px-6 text-[13px] font-extrabold tracking-[0.14em] uppercase transition-colors duration-300 hover:border-[#e30613] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e30613] sm:flex-none"
+                className="group relative inline-flex min-h-[48px] flex-1 items-center justify-center overflow-hidden border-2 border-[#111111] px-3 text-[12px] font-extrabold tracking-[0.1em] whitespace-nowrap uppercase transition-colors duration-300 hover:border-[#e30613] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e30613] sm:flex-none sm:px-6 sm:text-[13px] sm:tracking-[0.14em]"
               />
             </div>
           </div>
@@ -350,7 +346,7 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
         </div>
 
         {/* Kinetic bars (preview) */}
-        <div className="mt-12 grid gap-2 sm:mt-16" aria-hidden="true">
+        <div className="mt-9 grid gap-2 sm:mt-12" aria-hidden="true">
           <span className="swiss-bar block h-3.5 w-full bg-[#111111]" />
           <span className="swiss-bar block h-3.5 w-[64%]" style={{ background: RED }} />
           <span className="swiss-bar flex items-center gap-4">
@@ -363,7 +359,7 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
       </section>
 
       {/* Marquee */}
-      <div className="group mt-12 overflow-hidden border-y-2 border-[#111111] bg-[#111111] text-white sm:mt-16" aria-hidden="true">
+      <div className="group mt-9 overflow-hidden border-y-2 border-[#111111] bg-[#111111] text-white sm:mt-16" aria-hidden="true">
         <div className="animate-marquee flex w-max group-hover:[animation-play-state:paused]">
           {[0, 1].map((n) => (
             <span key={n} className="flex shrink-0 items-center">
@@ -384,30 +380,26 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
       <section aria-label="Proof in numbers" className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-16">
         <StatsRow
           className="border-b-2 border-[#111111]"
-          itemClassName="min-w-0 border-black/15 px-4 py-7 max-md:odd:border-r max-md:[&:nth-child(-n+2)]:border-b sm:px-6 md:border-l md:first:border-l-0 md:first:pl-0"
-          numberClassName="text-[clamp(2.75rem,6vw,5.25rem)] leading-none font-black tracking-[-0.04em]"
-          labelClassName="mt-2.5 text-[11px] font-bold tracking-[0.18em] uppercase text-black/55"
-          subClassName="mt-0.5 text-[11px] text-black/45"
+          itemClassName="min-w-0 border-black/15 px-4 py-5 sm:py-7 max-md:odd:border-r max-md:[&:nth-child(-n+2)]:border-b sm:px-6 md:border-l md:first:border-l-0 md:first:pl-0"
+          numberClassName="text-[clamp(1.75rem,6vw,5.25rem)] leading-none font-black tracking-[-0.04em]"
+          labelClassName="mt-2.5 text-[11px] font-bold tracking-[0.18em] uppercase text-black/70"
+          subClassName="mt-0.5 text-[11px] text-black/65"
         />
       </section>
 
       {/* Work — mosaic boxes, black-fill hover, hover media reveal */}
-      <section id="work" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 pt-16 sm:px-8 sm:pt-24 lg:px-16">
+      <section id="work" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 pt-11 sm:px-8 sm:pt-20 lg:px-16">
         <SecHead
           index="01"
           title={<>Selected<br className="sm:hidden" /> Work</>}
           note={`${String(data.featured.length).padStart(2, "0")} builds. Each one real, tested, and finished.`}
         />
-        <div className="mt-10 grid gap-px border-2 border-[#111111] bg-black/20 md:grid-cols-2 lg:grid-cols-12">
+        <div className="mt-8 grid gap-px border-2 border-[#111111] bg-black/20 md:grid-cols-2 lg:grid-cols-12">
           {data.featured.map((p, i) => (
             <Reveal key={p.id} delay={(i % 2) * 80} className={`min-w-0 ${SPANS[i % SPANS.length]}`}>
-              <article
-                tabIndex={0}
-                aria-label={`${p.title} — ${p.category}. Hover or focus to reveal the project visual.`}
-                className="group flex h-full flex-col bg-white p-5 transition-colors duration-500 outline-none hover:bg-[#111111] hover:text-white focus-visible:bg-[#111111] focus-visible:text-white focus-visible:ring-4 focus-visible:ring-[#e30613] focus-visible:ring-inset sm:p-7"
-              >
+              <article className="group relative flex h-full flex-col bg-white p-4 transition-colors duration-500 hover:bg-[#111111] hover:text-white focus-within:bg-[#111111] focus-within:text-white sm:p-5">
                 <div className="flex items-start justify-between gap-4">
-                  <span className="text-outline text-[clamp(2.5rem,4.5vw,4rem)] leading-none font-black tracking-[-0.04em] transition-colors duration-300 group-hover:text-[#e30613] group-focus-within:text-[#e30613]" aria-hidden="true">
+                  <span className="text-outline text-[clamp(1.75rem,3vw,2.5rem)] leading-none font-black tracking-[-0.04em] transition-colors duration-300 group-hover:text-[#e30613] group-focus-within:text-[#e30613]" aria-hidden="true">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span className="shrink-0 px-2.5 py-1.5 text-[11px] font-extrabold tracking-[0.2em] whitespace-nowrap text-white uppercase" style={{ background: RED }}>
@@ -418,15 +410,15 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
                   project={p}
                   accent={RED}
                   label="Hover — live visual"
-                  className="mt-5 aspect-[16/10] w-full border-2 border-[#111111] transition-shadow duration-500 group-hover:shadow-[8px_8px_0_#e30613] group-focus-within:shadow-[8px_8px_0_#e30613]"
+                  className="mt-3 h-[150px] w-full border-2 sm:h-auto sm:aspect-[21/10] sm:max-h-[240px] border-[#111111] transition-shadow duration-500 group-hover:shadow-[8px_8px_0_#e30613] group-focus-within:shadow-[8px_8px_0_#e30613]"
                 />
-                <h3 className="mt-6 text-[clamp(1.5rem,2.8vw,2.4rem)] leading-[1.02] font-black tracking-[-0.025em] break-words uppercase transition-transform duration-500 group-hover:translate-x-1.5">
-                  {p.title}
+                <h3 className="mt-4 text-[clamp(1.375rem,2.4vw,1.875rem)] leading-[1.05] font-black tracking-[-0.025em] break-words uppercase transition-transform duration-500 group-hover:translate-x-1.5">
+                  <ProjectTitleLink project={p} />
                 </h3>
-                <p className="mt-3 max-w-[52ch] leading-relaxed text-black/75 transition-colors duration-300 group-hover:text-white/80 group-focus-within:text-white/80">
+                <p className="mt-2 max-w-[52ch] text-[15px] leading-snug text-black/75 transition-colors duration-300 group-hover:text-white/80 group-focus-within:text-white/80">
                   {p.description}
                 </p>
-                <span className="block h-6" aria-hidden="true" />
+                <span className="block h-3" aria-hidden="true" />
                 <ul className="mt-auto flex flex-wrap gap-x-5 gap-y-2 border-t border-black/15 pt-4 text-[11px] font-bold tracking-[0.14em] uppercase transition-colors duration-300 group-hover:border-white/25 group-focus-within:border-white/25">
                   {splitList(p.techStack).map((t) => (
                     <li key={t} className="flex items-center gap-1.5">
@@ -435,14 +427,14 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
                     </li>
                   ))}
                 </ul>
-                <ProjectLinks project={p} className="mt-4 text-sm font-extrabold tracking-wide uppercase" />
+                <ProjectLinks project={p} className="mt-3 text-sm font-extrabold tracking-wide uppercase" />
               </article>
             </Reveal>
           ))}
         </div>
 
         {data.archive.length > 0 && (
-          <div className="mt-16">
+          <div className="mt-12">
             <h3 className="text-xs font-black tracking-[0.25em] uppercase">
               <span style={{ color: RED }} aria-hidden="true">■</span> More builds — archive
             </h3>
@@ -450,13 +442,14 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
               {data.archive.map((p, i) => (
                 <li key={p.id} className="group relative overflow-hidden border-b border-black/15">
                   <span className="absolute inset-0 origin-left scale-x-0 transition-transform duration-500 ease-out group-hover:scale-x-100" style={{ background: RED }} aria-hidden="true" />
-                  <div className="relative z-10 grid grid-cols-[44px_minmax(0,1fr)] items-center gap-4 px-2 py-5 transition-colors duration-300 group-hover:text-white sm:grid-cols-[70px_minmax(0,1fr)_auto]">
+                  <div className="relative z-10 grid grid-cols-[44px_minmax(0,1fr)] items-center gap-4 px-2 py-4 transition-colors duration-300 group-hover:text-white sm:grid-cols-[70px_minmax(0,1fr)_auto]">
                     <span className="font-black transition-colors duration-300 group-hover:text-white" style={{ color: RED }}>
                       A{i + 1}
                     </span>
                     <div className="min-w-0">
-                      <h4 className="text-[clamp(1.15rem,2.4vw,1.75rem)] font-extrabold tracking-tight break-words uppercase">{p.title}</h4>
-                      <p className="mt-0.5 text-sm text-black/55 transition-colors duration-300 group-hover:text-white/85">{p.description}</p>
+                      <h4 className="text-[clamp(1.15rem,2.4vw,1.75rem)] font-extrabold tracking-tight break-words uppercase"><ProjectTitleLink project={p} /></h4>
+                      <p className="mt-0.5 text-sm text-black/70 transition-colors duration-300 group-hover:text-white/85">{p.description}</p>
+                      <ProjectLinks project={p} className="mt-1.5 text-[13px] font-extrabold tracking-wide uppercase" />
                     </div>
                     <span className="hidden text-[11px] font-extrabold tracking-[0.18em] uppercase sm:block">{p.category}</span>
                   </div>
@@ -468,17 +461,17 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
       </section>
 
       {/* Fields */}
-      <section id="fields" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 pt-16 sm:px-8 sm:pt-24 lg:px-16">
+      <section id="fields" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 pt-11 sm:px-8 sm:pt-20 lg:px-16">
         <SecHead index="02" title="Three Fields" note="Depth in each. No surface-level claims." />
-        <div className="mt-10 grid gap-px border-2 border-[#111111] bg-black/20 md:grid-cols-3">
+        <div className="mt-8 grid gap-px border-2 border-[#111111] bg-black/20 md:grid-cols-3">
           {FIELD_INFO.map((f, i) => (
             <Reveal key={f.name} delay={i * 80} className="min-w-0">
-              <div className="group h-full bg-white p-7 sm:p-10">
+              <div className="group h-full bg-white p-6 sm:p-8">
                 <span className="block h-2.5 w-14 bg-[#111111] transition-all duration-500 group-hover:w-full group-hover:bg-[#e30613]" aria-hidden="true" />
                 <p className="mt-6 text-xs font-black tracking-[0.2em]" style={{ color: RED }}>
                   FIELD — 0{i + 1}
                 </p>
-                <h3 className="mt-2.5 text-[clamp(1.65rem,3vw,2.5rem)] leading-none font-black tracking-[-0.03em] uppercase">{f.name}</h3>
+                <h3 className="mt-2.5 text-[clamp(1.5rem,2.6vw,2.25rem)] break-words leading-none font-black tracking-[-0.03em] uppercase">{f.name}</h3>
                 <p className="mt-4 leading-relaxed text-black/75">{f.blurb}</p>
                 <ul className="mt-6">
                   {f.points.map((pt) => (
@@ -495,9 +488,9 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
       </section>
 
       {/* About + skills */}
-      <section id="about" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 pt-16 sm:px-8 sm:pt-24 lg:px-16">
+      <section id="about" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 pt-11 sm:px-8 sm:pt-20 lg:px-16">
         <SecHead index="03" title="About" note="The short version, in plain lines." />
-        <div className="mt-10 grid gap-12 lg:grid-cols-2 lg:gap-16">
+        <div className="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-14">
           <Reveal className="min-w-0">
             <p className="text-[clamp(1.5rem,2.6vw,2.1rem)] leading-snug font-medium tracking-tight">{s.about}</p>
             <ul className="mt-8">
@@ -536,9 +529,9 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
       </section>
 
       {/* Record */}
-      <section id="record" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 pt-16 pb-20 sm:px-8 sm:pt-24 lg:px-16">
+      <section id="record" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 pt-11 pb-12 sm:px-8 sm:pt-20 sm:pb-16 lg:px-16">
         <SecHead index="04" title="Record" note="Experience / Education / Credentials" />
-        <div className="mt-10 grid gap-10 lg:grid-cols-3">
+        <div className="mt-8 grid gap-10 lg:grid-cols-3">
           <div className="min-w-0 space-y-5">
             <h3 className="flex items-center gap-3 text-[13px] font-black tracking-[0.22em] uppercase">
               <span className="h-[11px] w-[11px] shrink-0" style={{ background: RED }} aria-hidden="true" />
@@ -613,14 +606,14 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
 
       {/* Contact */}
       <section id="contact" className="scroll-mt-16 bg-[#111111] text-white">
-        <div className="mx-auto max-w-[1440px] px-5 pt-16 sm:px-8 sm:pt-20 lg:px-16">
+        <div className="mx-auto max-w-[1440px] px-5 pt-11 sm:px-8 sm:pt-16 lg:px-16">
           <SecHead
             dark
             index="05"
             title={<>Let&apos;s Build<span style={{ color: RED }}>.</span></>}
             note="One message. Straight to my inbox."
           />
-          <div className="grid gap-12 py-14 lg:grid-cols-[5fr_7fr] lg:gap-20">
+          <div className="grid gap-10 py-10 sm:py-12 lg:grid-cols-[5fr_7fr] lg:gap-16">
             <div className="min-w-0">
               <p className="max-w-[42ch] leading-relaxed text-white/80">{s.heroIntro}</p>
               <div className="mt-9">
@@ -648,7 +641,7 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
           </div>
         </div>
         <footer className="border-t border-white/20">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 pt-6 pb-32 text-xs font-bold tracking-[0.16em] uppercase sm:px-8 lg:px-16">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 pt-6 pb-20 text-xs font-bold tracking-[0.16em] uppercase sm:px-8 lg:px-16">
             <span>
               <span className="mr-2.5 inline-block h-3 w-3 align-[-1px]" style={{ background: RED }} aria-hidden="true" />
               © {new Date().getFullYear()} {s.name} — Grid. Type. Proof.

@@ -1,10 +1,12 @@
 import { getSiteData } from "@/lib/data";
+import { isSafeUrl } from "@/lib/security";
 import { splitLines, splitList } from "@/lib/types";
 
 /**
  * Generated CV download. If an uploaded CV exists in admin settings the
  * buttons link straight to it; this route is the always-available
  * fallback so Download CV never 404s or hides. No location, no phone.
+ * Name / title / email / GitHub come from admin settings, not hardcoded.
  */
 
 const EXCLUDED_CERT = /machine learning|genai|metaverse/i;
@@ -31,9 +33,16 @@ function esc(s: string): string {
     .replace(/\)/g, "\\)");
 }
 
-/** Minimal multi-page PDF (Helvetica) from text lines with sizes. */
-function buildPdf(items: { text: string; size: number; gap: number }[]): Buffer {
-  const pages: { text: string; size: number; gap: number }[][] = [[]];
+interface PdfItem {
+  text: string;
+  size: number;
+  gap: number;
+  bold?: boolean;
+}
+
+/** Minimal multi-page PDF (Helvetica + Helvetica-Bold) from text lines. */
+function buildPdf(items: PdfItem[]): Buffer {
+  const pages: PdfItem[][] = [[]];
   let y = 800;
   for (const item of items) {
     const h = item.size + item.gap;
@@ -46,9 +55,10 @@ function buildPdf(items: { text: string; size: number; gap: number }[]): Buffer 
   }
   const objects: string[] = [];
   const pageIds: number[] = [];
-  // 1 catalog, 2 pages, 3 font; then per page: page obj + content obj
+  // 1 catalog, 2 pages, 3 Helvetica, 4 Helvetica-Bold; then per page:
+  // page obj + content obj.
   pages.forEach((page, pi) => {
-    const pageId = 4 + pi * 2;
+    const pageId = 5 + pi * 2;
     const contentId = pageId + 1;
     pageIds.push(pageId);
     let stream = "";
@@ -56,20 +66,20 @@ function buildPdf(items: { text: string; size: number; gap: number }[]): Buffer 
     for (const item of page) {
       cy -= item.size + item.gap;
       if (item.text) {
-        const bold = item.size >= 13;
-        stream += `BT /F1 ${item.size} Tf 48 ${cy.toFixed(1)} Td (${esc(item.text)}) Tj ET\n`;
-        void bold;
+        const font = item.bold ? "/F2" : "/F1";
+        stream += `BT ${font} ${item.size} Tf 48 ${cy.toFixed(1)} Td (${esc(item.text)}) Tj ET\n`;
       }
     }
     objects[pageId] =
       `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] ` +
-      `/Contents ${contentId} 0 R /Resources << /Font << /F1 3 0 R >> >> >>`;
+      `/Contents ${contentId} 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>`;
     objects[contentId] =
       `<< /Length ${Buffer.byteLength(stream)} >>\nstream\n${stream}endstream`;
   });
   objects[1] = `<< /Type /Catalog /Pages 2 0 R >>`;
   objects[2] = `<< /Type /Pages /Kids [${pageIds.map((i) => `${i} 0 R`).join(" ")}] /Count ${pages.length} >>`;
   objects[3] = `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>`;
+  objects[4] = `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>`;
 
   let pdf = "%PDF-1.4\n";
   const offsets: number[] = [];
@@ -90,20 +100,27 @@ function buildPdf(items: { text: string; size: number; gap: number }[]): Buffer 
 export async function GET(req: Request) {
   const data = await getSiteData();
   const s = data.settings;
-  if (s.cvUrl) {
+  if (s.cvUrl && isSafeUrl(s.cvUrl, { allowRelative: true })) {
     return Response.redirect(new URL(s.cvUrl, req.url), 302);
   }
-  const items: { text: string; size: number; gap: number }[] = [];
-  const push = (text: string, size = 10.5, gap = 5) => items.push({ text, size, gap });
+
+  const name = (s.name || "Noushad Alam").trim();
+  const tagline = (s.tagline || "Blockchain, Full Stack & Data Engineering").trim();
+  const email = (s.email || "alamnoushad081@gmail.com").trim();
+  const github = (s.github || "https://github.com/noshu12").replace(/^https?:\/\//, "");
+
+  const items: PdfItem[] = [];
+  const push = (text: string, size = 10.5, gap = 5, bold = false) =>
+    items.push({ text, size, gap, bold });
   const para = (text: string, size = 10.5) => wrap(text).forEach((l) => push(l, size, 3.5));
   const heading = (text: string) => {
     push("", 8, 10);
-    push(text.toUpperCase(), 13, 6);
+    push(text.toUpperCase(), 13, 6, true);
   };
 
-  push("NOUSHAD ALAM", 24, 8);
-  push("Software Developer | Blockchain, Full Stack & Data Engineering", 11.5, 5);
-  push(`${s.email || "alamnoushad081@gmail.com"}  |  github.com/noshu12`, 10.5, 8);
+  push(name.toUpperCase(), 24, 8, true);
+  push(`Software Developer | ${tagline}`, 11.5, 5, true);
+  push(`${email}  |  ${github}`, 10.5, 8);
 
   heading("Professional Summary");
   para(
@@ -119,13 +136,13 @@ export async function GET(req: Request) {
 
   heading("Experience");
   for (const e of data.experience) {
-    push(`${e.role} - ${e.org} (${e.period})`, 11.5, 4);
+    push(`${e.role} - ${e.org} (${e.period})`, 11.5, 4, true);
     for (const b of splitLines(e.bullets)) para(`- ${b}`);
   }
 
   heading("Selected Projects");
   for (const p of data.featured) {
-    push(p.title, 11.5, 4);
+    push(p.title, 11.5, 4, true);
     para(p.description);
     para(`Tech: ${splitList(p.techStack).join(", ")}`);
     push("", 6, 4);
@@ -139,15 +156,19 @@ export async function GET(req: Request) {
 
   heading("Education");
   for (const e of data.education) {
-    push(`${e.degree} - ${e.school} (${e.period})`, 11.5, 4);
+    push(`${e.degree} - ${e.school} (${e.period})`, 11.5, 4, true);
     for (const b of splitLines(e.bullets)) para(`- ${b}`);
   }
 
   const pdf = buildPdf(items);
+  const filename =
+    name
+      .replace(/[^a-zA-Z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "CV";
   return new Response(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": 'attachment; filename="Noushad-Alam-CV.pdf"',
+      "Content-Disposition": `attachment; filename="${filename}-CV.pdf"`,
       "Cache-Control": "no-store",
     },
   });

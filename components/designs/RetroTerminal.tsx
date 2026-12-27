@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { SiteData } from "@/lib/types";
 import { splitLines, splitList } from "@/lib/types";
-import { ContactForm, CvButton, DesignPreviewStrip, FIELD_INFO, HoverMedia, MobileNav, ProjectLinks, Reveal, SocialLinks, StatsRow } from "./shared";
+import { ContactForm, CvButton, DesignPreviewStrip, FIELD_INFO, HoverMedia, MobileNav, PortraitImage, ProjectLinks, ProjectTitleLink, Reveal, SocialLinks, StatsRow } from "./shared";
 
 const GREEN = "#33ff66";
 const BRIGHT = "#7dffab";
 const DIM = "#6fae82";
-const FAINT = "#47755a";
+const FAINT = "#5f9a76";
 const AMBER = "#ffb000";
 const LINE = "rgba(51,255,102,0.22)";
 const PANEL = "linear-gradient(180deg,#061b10,#04140b)";
@@ -201,7 +201,7 @@ function MiniTerminal({ data }: { data: SiteData }) {
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
-            className="min-w-0 flex-1 bg-transparent px-1 py-2 text-[15px] outline-none placeholder:text-[#47755a]"
+            className="min-w-0 flex-1 bg-transparent px-1 py-2 text-[15px] outline-none placeholder:text-[#6fae82]"
             style={{ color: BRIGHT, caretColor: GREEN }}
           />
           <button type="submit" className="shrink-0 border px-3 py-1.5 text-xs font-bold uppercase transition hover:bg-[#33ff66] hover:text-[#02120a]" style={{ borderColor: LINE, color: GREEN }}>
@@ -286,7 +286,7 @@ export default function RetroTerminal({ data }: { data: SiteData; entryKey?: num
 
       <div id="top" className="relative mx-auto max-w-[1180px] px-4 sm:px-6">
         {/* Hero */}
-        <section className="relative pt-10 pb-8 sm:pt-14">
+        <section className="relative pt-8 pb-8 sm:pt-12">
           <CodeRain />
           <div className="relative">
             <div className="mb-6 min-h-[5.2em] text-[13.5px] leading-[1.75]" style={{ color: DIM }} aria-hidden="true">
@@ -305,8 +305,8 @@ export default function RetroTerminal({ data }: { data: SiteData; entryKey?: num
               <div className="min-w-0 max-[641px]:contents">
                 <Prompt>whoami</Prompt>
                 <h1 className="mt-3 leading-[1.02] max-[641px]:order-2 font-extrabold tracking-[-0.015em] uppercase" style={{ color: BRIGHT, textShadow: "0 0 14px rgba(51,255,102,0.45), 0 0 42px rgba(51,255,102,0.16)" }}>
-                  <span className="hero-line"><span className="text-[clamp(2.6rem,9vw,6rem)]"><span style={{ color: GREEN }}>&gt;</span> Noushad</span></span>
-                  <span className="hero-line d1"><span className="text-[clamp(2.6rem,9vw,6rem)]">Alam<span className="blink-caret ml-2 inline-block h-[0.72em] w-[0.34em] align-[-0.06em] shadow-[0_0_12px_rgba(51,255,102,0.8)]" style={{ background: GREEN }} aria-hidden="true" /></span></span>
+                  <span className="hero-line"><span className="text-[clamp(2.375rem,9vw,6rem)]"><span style={{ color: GREEN }}>&gt;</span> Noushad</span></span>
+                  <span className="hero-line d1"><span className="text-[clamp(2.375rem,9vw,6rem)]">Alam<span className="blink-caret ml-2 inline-block h-[0.72em] w-[0.34em] align-[-0.06em] shadow-[0_0_12px_rgba(51,255,102,0.8)]" style={{ background: GREEN }} aria-hidden="true" /></span></span>
                 </h1>
                 <p className="fade-up d2 mt-5 min-h-[1.7em] max-[641px]:order-4 text-[clamp(1rem,2.6vw,1.45rem)] font-bold text-[#c9f5d6]" aria-label={role}>
                   <span style={{ color: GREEN }}>&gt;</span>{" "}
@@ -329,14 +329,14 @@ export default function RetroTerminal({ data }: { data: SiteData; entryKey?: num
                 </p>
               </div>
 
-              <figure className="pop-in relative mx-auto max-[641px]:order-3 w-full max-w-[300px] min-[641px]:max-w-none" style={{ animationDelay: "0.25s" }}>
+              <figure className="pop-in relative mx-auto max-[641px]:order-3 w-full max-w-[225px] min-[641px]:max-w-none" style={{ animationDelay: "0.25s" }}>
                 <div className="overflow-hidden rounded-[10px] border shadow-[0_24px_60px_rgba(0,0,0,0.55)]" style={{ borderColor: LINE, background: PANEL }}>
                   <WindowBar title="noushad.jpg — image viewer" />
                   <div className="relative overflow-hidden">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
+                    <PortraitImage
                       src={s.photoUrl || "/noushad.jpg"}
                       alt={s.name}
+                      priority
                       className="aspect-[3/3.4] w-full object-cover object-[50%_15%]"
                       style={{ filter: "grayscale(1) contrast(1.14) brightness(0.82) sepia(1) hue-rotate(72deg) saturate(2)" }}
                     />
@@ -357,10 +357,10 @@ export default function RetroTerminal({ data }: { data: SiteData; entryKey?: num
             <section aria-label="Proof in numbers" className="relative mt-14">
               <StatsRow
                 className="overflow-hidden rounded-[10px] border"
-                itemClassName="border-[rgba(51,255,102,0.12)] p-5 odd:border-r max-md:[&:nth-child(-n+2)]:border-b md:border-r md:last:border-r-0 sm:p-6"
-                numberClassName="text-[clamp(2.1rem,4.6vw,3.25rem)] leading-none font-extrabold text-[#7dffab] [text-shadow:0_0_14px_rgba(51,255,102,0.45)] tabular-nums"
-                labelClassName="mt-2.5 text-[13px] text-[#6fae82] before:content-['//_'] before:text-[#47755a]"
-                subClassName="mt-0.5 text-[11px] text-[#47755a]"
+                itemClassName="border-[rgba(51,255,102,0.12)] p-4 odd:border-r max-md:[&:nth-child(-n+2)]:border-b md:border-r md:last:border-r-0 sm:p-6"
+                numberClassName="text-[clamp(1.75rem,4.6vw,3.25rem)] leading-none font-extrabold text-[#7dffab] [text-shadow:0_0_14px_rgba(51,255,102,0.45)] tabular-nums"
+                labelClassName="mt-2.5 text-[13px] text-[#6fae82] before:content-['//_'] before:text-[#5f9a76]"
+                subClassName="mt-0.5 text-[11px] text-[#5f9a76]"
               />
             </section>
           </div>
@@ -376,12 +376,12 @@ export default function RetroTerminal({ data }: { data: SiteData; entryKey?: num
         </div>
 
         {/* Fields */}
-        <section id="fields" className="scroll-mt-20 pt-20">
+        <section id="fields" className="scroll-mt-20 pt-11 sm:pt-16">
           <Prompt>ls ~/fields <span style={{ color: FAINT }}># three fields, one builder</span></Prompt>
-          <h2 className="mt-3 text-[clamp(1.9rem,5.2vw,3.25rem)] leading-[1.12] font-extrabold" style={{ color: BRIGHT, textShadow: "0 0 14px rgba(51,255,102,0.45)" }}>
+          <h2 className="mt-3 text-[clamp(1.75rem,5.2vw,3.25rem)] leading-[1.12] font-extrabold" style={{ color: BRIGHT, textShadow: "0 0 14px rgba(51,255,102,0.45)" }}>
             <span style={{ color: FAINT, textShadow: "none" }}>##</span> Where the three meet
           </h2>
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
             {FIELD_INFO.map((f, i) => (
               <Reveal key={f.name} delay={i * 80}>
                 <article className="h-full overflow-hidden rounded-[10px] border transition duration-300 hover:-translate-y-[5px] hover:border-[rgba(51,255,102,0.5)] hover:shadow-[0_26px_54px_rgba(0,0,0,0.6),0_0_34px_rgba(51,255,102,0.12)]" style={{ borderColor: LINE, background: PANEL }}>
@@ -405,47 +405,46 @@ export default function RetroTerminal({ data }: { data: SiteData; entryKey?: num
         </section>
 
         {/* Work */}
-        <section id="work" className="scroll-mt-20 pt-24">
+        <section id="work" className="scroll-mt-20 pt-11 sm:pt-16">
           <Prompt>ls -la ~/work --selected <span style={{ color: FAINT }}># hover a project to reveal it</span></Prompt>
-          <h2 className="mt-3 text-[clamp(1.9rem,5.2vw,3.25rem)] leading-[1.12] font-extrabold" style={{ color: BRIGHT, textShadow: "0 0 14px rgba(51,255,102,0.45)" }}>
+          <h2 className="mt-3 text-[clamp(1.75rem,5.2vw,3.25rem)] leading-[1.12] font-extrabold" style={{ color: BRIGHT, textShadow: "0 0 14px rgba(51,255,102,0.45)" }}>
             <span style={{ color: FAINT, textShadow: "none" }}>##</span> Proof, not promises
           </h2>
-          <div className="mt-10 space-y-6">
+          <div className="mx-auto mt-8 max-w-[1000px] space-y-5">
             {data.featured.map((p, i) => (
               <Reveal key={p.id}>
                 <article
-                  tabIndex={0}
-                  aria-label={`${p.title} — hover, tap or focus to reveal the project visual`}
-                  className="group grid gap-6 overflow-hidden rounded-[10px] border p-5 transition duration-300 outline-none hover:-translate-y-1 hover:border-[rgba(51,255,102,0.5)] hover:shadow-[0_26px_54px_rgba(0,0,0,0.6),0_0_34px_rgba(51,255,102,0.14)] focus-visible:border-[#ffb000] focus-visible:shadow-[0_0_0_2px_#ffb000] sm:p-7 lg:grid-cols-2"
+                  className="group relative grid gap-4 overflow-hidden rounded-[10px] border p-4 transition duration-300 hover:-translate-y-1 hover:border-[rgba(51,255,102,0.5)] hover:shadow-[0_26px_54px_rgba(0,0,0,0.6),0_0_34px_rgba(51,255,102,0.14)] sm:p-6 lg:grid-cols-[440px_minmax(0,1fr)]"
                   style={{ borderColor: LINE, background: PANEL }}
                 >
-                  <HoverMedia project={p} dark accent={GREEN} label="hover — live visual" className="aspect-[16/10] w-full rounded-md border border-[rgba(51,255,102,0.25)]" />
-                  <div className="min-w-0">
+                  <HoverMedia project={p} dark accent={GREEN} label="hover — live visual" className="h-[150px] w-full rounded-md border border-[rgba(51,255,102,0.25)] sm:h-[220px] lg:h-[260px]" />
+                  <div className="flex min-w-0 flex-col">
                     <p className="text-xs break-words" style={{ color: DIM }}>
                       -rwxr-xr-x {String(i + 1).padStart(2, "0")} · <span style={{ color: AMBER }}>{p.category}</span> · ./{p.slug}
                     </p>
-                    <h3 className="mt-2 text-2xl font-extrabold tracking-tight break-words uppercase" style={{ color: BRIGHT }}>{p.title}</h3>
-                    <p className="mt-3 leading-relaxed" style={{ color: DIM }}>{p.description}</p>
+                    <h3 className="mt-2 text-[22px] leading-tight font-extrabold tracking-tight break-words uppercase sm:text-2xl" style={{ color: BRIGHT }}><ProjectTitleLink project={p} /></h3>
+                    <p className="mt-2 text-[15px] leading-snug" style={{ color: DIM }}>{p.description}</p>
                     <ul className="mt-4 flex flex-wrap gap-2" aria-label="Tech stack">
                       {splitList(p.techStack).map((t) => (
                         <li key={t} className="rounded-full border px-2.5 py-1 text-xs transition hover:bg-[#33ff66] hover:text-[#02120a]" style={{ borderColor: LINE, color: DIM, background: "rgba(51,255,102,0.04)" }}>{t}</li>
                       ))}
                     </ul>
-                    <ProjectLinks project={p} className="mt-4 font-bold text-[#7dffab]" />
+                    <ProjectLinks project={p} className="mt-auto pt-4 font-bold text-[#7dffab]" />
                   </div>
                 </article>
               </Reveal>
             ))}
           </div>
           {data.archive.length > 0 && (
-            <div className="mt-12">
+            <div className="mx-auto mt-10 max-w-[1000px]">
               <Prompt>ls ./more-builds</Prompt>
               <ul className="mt-5 space-y-2.5 text-sm sm:text-base">
                 {data.archive.map((p) => (
-                  <li key={p.id} className="flex flex-wrap gap-x-3">
+                  <li key={p.id} className="relative flex flex-wrap gap-x-3">
                     <span style={{ color: GREEN }}>&gt;</span>
-                    <span className="font-bold" style={{ color: BRIGHT }}>{p.slug}/</span>
+                    <span className="font-bold" style={{ color: BRIGHT }}><ProjectTitleLink project={p}>{p.slug}/</ProjectTitleLink></span>
                     <span style={{ color: DIM }}>— {p.description}</span>
+                    <ProjectLinks project={p} className="w-full pl-6 text-sm font-bold text-[#7dffab]" />
                   </li>
                 ))}
               </ul>
@@ -454,10 +453,10 @@ export default function RetroTerminal({ data }: { data: SiteData; entryKey?: num
         </section>
 
         {/* About + skills */}
-        <section id="about" className="grid scroll-mt-20 gap-12 pt-24 lg:grid-cols-2">
+        <section id="about" className="grid scroll-mt-20 gap-10 pt-11 sm:pt-16 lg:grid-cols-2">
           <Reveal>
             <Prompt>whoami --verbose</Prompt>
-            <h2 className="mt-3 text-4xl font-extrabold" style={{ color: BRIGHT }}><span style={{ color: FAINT }}>##</span> About me</h2>
+            <h2 className="mt-3 text-[28px] font-extrabold sm:text-4xl" style={{ color: BRIGHT }}><span style={{ color: FAINT }}>##</span> About me</h2>
             <p className="mt-5 text-lg leading-relaxed text-[#e2ffea]">{s.about}</p>
             <ul className="mt-6 space-y-3">
               {splitLines(s.aboutBullets ?? "").map((b) => (
@@ -470,7 +469,7 @@ export default function RetroTerminal({ data }: { data: SiteData; entryKey?: num
           <Reveal delay={100}>
             <div id="skills" className="scroll-mt-20">
               <Prompt>tree ~/skills <span style={{ color: FAINT }}># grouped by field</span></Prompt>
-              <h2 className="mt-3 text-4xl font-extrabold" style={{ color: BRIGHT }}><span style={{ color: FAINT }}>##</span> The toolbox</h2>
+              <h2 className="mt-3 text-[28px] font-extrabold sm:text-4xl" style={{ color: BRIGHT }}><span style={{ color: FAINT }}>##</span> The toolbox</h2>
               <div className="mt-6 space-y-6">
                 {data.skillCategories.map((cat) => (
                   <div key={cat.id} className="rounded-[10px] border p-5" style={{ borderColor: LINE, background: PANEL }}>
@@ -488,13 +487,13 @@ export default function RetroTerminal({ data }: { data: SiteData; entryKey?: num
         </section>
 
         {/* Record */}
-        <section id="record" className="scroll-mt-20 pt-24">
+        <section id="record" className="scroll-mt-20 pt-11 sm:pt-16">
           <span id="experience" className="block scroll-mt-20" aria-hidden="true" />
           <Prompt>git log --graph --oneline career</Prompt>
-          <h2 className="mt-3 text-[clamp(1.9rem,5.2vw,3.25rem)] leading-[1.12] font-extrabold" style={{ color: BRIGHT, textShadow: "0 0 14px rgba(51,255,102,0.45)" }}>
+          <h2 className="mt-3 text-[clamp(1.75rem,5.2vw,3.25rem)] leading-[1.12] font-extrabold" style={{ color: BRIGHT, textShadow: "0 0 14px rgba(51,255,102,0.45)" }}>
             <span style={{ color: FAINT, textShadow: "none" }}>##</span> Experience &amp; credentials
           </h2>
-          <div className="mt-10 grid gap-10 lg:grid-cols-3">
+          <div className="mt-8 grid gap-8 lg:grid-cols-3">
             <div className="space-y-6">
               {data.experience.map((e) => (
                 <Reveal key={e.id}>
@@ -552,11 +551,11 @@ export default function RetroTerminal({ data }: { data: SiteData; entryKey?: num
 
       {/* Contact */}
       <section id="contact" className="relative mx-auto max-w-[1180px] scroll-mt-20 px-4 pb-16 sm:px-6">
-        <div className="border-t border-dashed pt-14" style={{ borderColor: LINE }}>
+        <div className="border-t border-dashed pt-10 sm:pt-14" style={{ borderColor: LINE }}>
           <Prompt>./lets_talk <span style={{ color: FAINT }}># connection open</span></Prompt>
           <div className="mt-8 grid gap-12 lg:grid-cols-2">
             <div className="min-w-0">
-              <h2 className="text-[clamp(2.8rem,9vw,4.5rem)] leading-[0.95] font-extrabold tracking-tight uppercase" style={{ color: BRIGHT, textShadow: "0 0 14px rgba(51,255,102,0.45), 0 0 42px rgba(51,255,102,0.16)" }}>
+              <h2 className="text-[clamp(2.5rem,9vw,4.5rem)] leading-[0.95] font-extrabold tracking-tight uppercase" style={{ color: BRIGHT, textShadow: "0 0 14px rgba(51,255,102,0.45), 0 0 42px rgba(51,255,102,0.16)" }}>
                 Let&apos;s
                 <span className="block">talk<span className="blink-caret ml-2 inline-block h-[0.72em] w-[0.34em] align-[-0.06em]" style={{ background: GREEN }} aria-hidden="true" /></span>
               </h2>
@@ -569,7 +568,7 @@ export default function RetroTerminal({ data }: { data: SiteData; entryKey?: num
               </div>
             </div>
             <ContactForm
-              inputClass="w-full rounded-lg border border-[rgba(51,255,102,0.35)] bg-[#04140b] px-4 py-3 font-mono text-[#e2ffea] placeholder:text-[#47755a] outline-none focus:border-[#33ff66]"
+              inputClass="w-full rounded-lg border border-[rgba(51,255,102,0.35)] bg-[#04140b] px-4 py-3 font-mono text-[#e2ffea] placeholder:text-[#6fae82] outline-none focus:border-[#33ff66]"
               buttonClass="min-h-[48px] rounded-lg border border-[#33ff66] bg-[#33ff66] px-8 py-3 font-mono font-extrabold text-[#02120a] uppercase transition hover:bg-transparent hover:text-[#33ff66] disabled:opacity-50"
               labelClass="mb-1.5 block font-mono text-xs tracking-[0.25em] uppercase text-[#6fae82]"
             />

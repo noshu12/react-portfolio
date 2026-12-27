@@ -10,7 +10,9 @@ import {
   FIELD_INFO,
   HoverMedia,
   MobileNav,
+  PortraitImage,
   ProjectLinks,
+  ProjectTitleLink,
   Reveal,
   SocialLinks,
   StatsRow,
@@ -26,7 +28,7 @@ const CHIP_COLORS = ["#ffc900", "#35d99a", "#ff9ec6", "#5ec2ff", "#ffd6a5", "#b8
 
 const ROLES = [
   { text: "Blockchain Developer", bg: "#5ec2ff", color: INK },
-  { text: "Full-Stack Developer", bg: "#ff6b4a", color: "#ffffff" },
+  { text: "Full-Stack Developer", bg: "#ff6b4a", color: INK },
   { text: "Data Engineer", bg: "#35d99a", color: INK },
 ];
 
@@ -50,7 +52,7 @@ function SectionHead({ no, title, highlightWord, highlight, sub }: { no: string;
         <span className="rounded-full border-[2.5px] border-[#16130e] bg-white px-3 py-0.5 font-mono text-sm font-black shadow-[3px_3px_0_#16130e]">
           {no}
         </span>
-        <h2 className="text-4xl font-black tracking-tight uppercase sm:text-6xl">
+        <h2 className="text-[30px] font-black tracking-tight uppercase sm:text-6xl">
           {title}
           {highlightWord && (
             <>
@@ -122,9 +124,9 @@ export default function BentoPop({ data }: { data: SiteData; entryKey?: number }
       </header>
 
       {/* Bento hero: main tile + photo tile + four stat tiles, popping in staggered. */}
-      <section id="top" className="mx-auto max-w-7xl px-5 pb-14 sm:px-8">
+      <section id="top" className="mx-auto max-w-7xl px-5 pb-10 sm:px-8 sm:pb-12">
         <div className="grid gap-5 min-[641px]:grid-cols-12">
-          <div className={`${TILE} pop-in relative overflow-hidden p-7 sm:p-10 min-[641px]:col-span-7`} style={{ background: "#fffdf7" }}>
+          <div className={`${TILE} pop-in relative overflow-hidden p-6 sm:p-10 min-[641px]:col-span-7`} style={{ background: "#fffdf7" }}>
             <span className="pointer-events-none absolute -top-16 -right-16 h-52 w-52 rounded-full border-[2.5px] border-[#16130e] bg-[#ff9ec6] opacity-60" aria-hidden="true" />
             <div className="relative">
               {s.availability && (
@@ -135,11 +137,11 @@ export default function BentoPop({ data }: { data: SiteData; entryKey?: number }
               )}
               <h1 className="mt-5 leading-[0.9] font-black tracking-tighter uppercase">
                 <span className="hero-line">
-                  <span className="text-[clamp(2.7rem,6.8vw,5.8rem)]">{firstName}</span>
+                  <span className="text-[clamp(2.375rem,6.8vw,5.8rem)]">{firstName}</span>
                 </span>
                 {lastName && (
                   <span className="hero-line d1">
-                    <span className="text-[clamp(2.7rem,6.8vw,5.8rem)]">
+                    <span className="text-[clamp(2.375rem,6.8vw,5.8rem)]">
                       {lastName}
                       <span className="text-[#ff6b4a]">.</span>
                     </span>
@@ -174,11 +176,11 @@ export default function BentoPop({ data }: { data: SiteData; entryKey?: number }
             </div>
           </div>
 
-          <div className={`${TILE} pop-in group relative mx-auto aspect-[4/5] w-full max-w-[340px] overflow-hidden min-[641px]:mx-0 min-[641px]:self-start lg:aspect-auto lg:min-h-[380px] lg:self-stretch min-[641px]:max-w-none min-[641px]:col-span-5`} style={{ animationDelay: "0.12s" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+          <div className={`${TILE} pop-in group relative mx-auto aspect-[4/5] w-full max-w-[230px] overflow-hidden min-[641px]:mx-0 min-[641px]:self-start lg:aspect-auto lg:min-h-[380px] lg:self-stretch min-[641px]:max-w-none min-[641px]:col-span-5`} style={{ animationDelay: "0.12s" }}>
+            <PortraitImage
               src={s.photoUrl || "/noushad.jpg"}
               alt={s.name}
+              priority
               className="absolute inset-0 h-full w-full object-cover object-[50%_12%] transition duration-700 group-hover:scale-[1.045]"
             />
             <span className="absolute top-4 right-4 rotate-2 rounded-full border-2 border-[#16130e] bg-white px-3 py-1 font-mono text-[10px] font-black tracking-[0.18em] uppercase shadow-[3px_3px_0_#16130e]">
@@ -192,10 +194,10 @@ export default function BentoPop({ data }: { data: SiteData; entryKey?: number }
 
           <StatsRow
             className="gap-5 min-[641px]:col-span-12"
-            itemClassName="pop-in [animation-fill-mode:backwards] rounded-3xl border-[2.5px] border-[#16130e] p-5 shadow-[5px_5px_0_#16130e] transition duration-300 hover:-translate-y-1 hover:-rotate-1 hover:shadow-[8px_8px_0_#16130e] sm:p-6 sm:shadow-[7px_7px_0_#16130e] [&:nth-child(1)]:bg-[#5ec2ff] [&:nth-child(1)]:[animation-delay:0.24s] [&:nth-child(2)]:bg-[#ffc900] [&:nth-child(2)]:[animation-delay:0.32s] [&:nth-child(3)]:bg-[#35d99a] [&:nth-child(3)]:[animation-delay:0.4s] [&:nth-child(4)]:bg-[#ff9ec6] [&:nth-child(4)]:[animation-delay:0.48s]"
-            numberClassName="text-4xl font-black tracking-tight sm:text-5xl"
+            itemClassName="pop-in [animation-fill-mode:backwards] rounded-3xl border-[2.5px] border-[#16130e] p-4 shadow-[5px_5px_0_#16130e] transition duration-300 hover:-translate-y-1 hover:-rotate-1 hover:shadow-[8px_8px_0_#16130e] sm:p-6 sm:shadow-[7px_7px_0_#16130e] [&:nth-child(1)]:bg-[#5ec2ff] [&:nth-child(1)]:[animation-delay:0.24s] [&:nth-child(2)]:bg-[#ffc900] [&:nth-child(2)]:[animation-delay:0.32s] [&:nth-child(3)]:bg-[#35d99a] [&:nth-child(3)]:[animation-delay:0.4s] [&:nth-child(4)]:bg-[#ff9ec6] [&:nth-child(4)]:[animation-delay:0.48s]"
+            numberClassName="text-[28px] font-black tracking-tight sm:text-5xl"
             labelClassName="mt-1.5 font-mono text-xs font-bold tracking-wide uppercase"
-            subClassName="mt-0.5 text-xs font-medium opacity-70"
+            subClassName="mt-0.5 text-xs font-medium opacity-80"
           />
         </div>
       </section>
@@ -218,13 +220,13 @@ export default function BentoPop({ data }: { data: SiteData; entryKey?: number }
       </div>
 
       {/* Fields */}
-      <section id="fields" className="mx-auto max-w-7xl scroll-mt-10 px-5 py-16 sm:px-8 sm:py-20">
+      <section id="fields" className="mx-auto max-w-7xl scroll-mt-10 px-5 py-11 sm:px-8 sm:py-16">
         <SectionHead no="01" title="Three fields," highlightWord="one builder" highlight="#ff9ec6" sub="Most developers pick one lane. My work sits where these three meet." />
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
+        <div className="mt-8 grid gap-5 md:grid-cols-3">
           {FIELD_INFO.map((f, i) => (
             <Reveal key={f.name} delay={i * 90} className="h-full">
-              <article className={`${TILE} h-full p-7`} style={{ background: FIELD_TILES[i], color: i === 1 ? "#ffffff" : INK }}>
-                <p className="font-mono text-4xl font-black opacity-40">0{i + 1}</p>
+              <article className={`${TILE} h-full p-6`} style={{ background: FIELD_TILES[i], color: INK }}>
+                <p className="font-mono text-4xl font-black opacity-60">0{i + 1}</p>
                 <h3 className="mt-3 text-2xl font-black tracking-tight uppercase">{f.name}</h3>
                 <p className="mt-3 leading-relaxed font-medium opacity-90">{f.blurb}</p>
                 <ul className="mt-5 flex flex-wrap gap-2">
@@ -241,7 +243,7 @@ export default function BentoPop({ data }: { data: SiteData; entryKey?: number }
       </section>
 
       {/* Work */}
-      <section id="work" className="mx-auto max-w-7xl scroll-mt-10 px-5 pb-20 sm:px-8">
+      <section id="work" className="mx-auto max-w-7xl scroll-mt-10 px-5 pb-11 sm:px-8 sm:pb-16">
         <SectionHead
           no="02"
           title="Selected"
@@ -249,30 +251,26 @@ export default function BentoPop({ data }: { data: SiteData; entryKey?: number }
           highlight="#5ec2ff"
           sub="Six builds that carry the proof. Hover, tap or focus a card to preview its picture and animation."
         />
-        <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {data.featured.map((p, i) => (
             <Reveal key={p.id} delay={(i % 3) * 80} className="h-full">
-              <article
-                tabIndex={0}
-                aria-label={`${p.title} — hover, tap or focus to preview`}
-                className={`${TILE} group flex h-full flex-col overflow-hidden outline-none focus-visible:ring-4 focus-visible:ring-[#ff6b4a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f1edff]`}
-              >
+              <article className={`${TILE} group relative flex h-full flex-col overflow-hidden`}>
                 <div className="border-b-[2.5px] border-[#16130e]">
-                  <HoverMedia project={p} accent={categoryColor(p.category)} label="Hover — live visual" className="aspect-[16/10] w-full" />
+                  <HoverMedia project={p} accent={categoryColor(p.category)} label="Hover — live visual" className="h-[160px] w-full sm:h-auto sm:aspect-[16/10] sm:max-h-[205px]" />
                 </div>
-                <div className="flex flex-1 flex-col p-6">
+                <div className="flex flex-1 flex-col p-5">
                   <span
                     className="self-start rounded-full border-2 border-[#16130e] px-3 py-0.5 font-mono text-[11px] font-black tracking-widest uppercase"
-                    style={{ background: categoryColor(p.category), color: p.category === "Full-Stack" ? "#ffffff" : INK }}
+                    style={{ background: categoryColor(p.category), color: INK }}
                   >
                     {p.category}
                   </span>
-                  <h3 className="mt-3 text-xl font-black tracking-tight">{p.title}</h3>
+                  <h3 className="mt-3 text-[22px] leading-tight sm:text-2xl font-black tracking-tight"><ProjectTitleLink project={p} /></h3>
                   <p className="mt-2 text-sm leading-relaxed font-medium opacity-80">{p.description}</p>
-                  <p className="mt-3 font-mono text-[11px] font-bold tracking-wider uppercase opacity-55">
+                  <p className="mt-auto pt-3 font-mono text-[11px] font-bold tracking-wider uppercase opacity-75">
                     {splitList(p.techStack).join(" · ")}
                   </p>
-                  <ProjectLinks project={p} className="mt-auto pt-4 font-black" />
+                  <ProjectLinks project={p} className="pt-3 font-black" />
                 </div>
               </article>
             </Reveal>
@@ -280,16 +278,17 @@ export default function BentoPop({ data }: { data: SiteData; entryKey?: number }
         </div>
 
         {data.archive.length > 0 && (
-          <Reveal className="mt-12">
+          <Reveal className="mt-10">
             <div className={`${TILE} p-7`}>
               <h3 className="text-2xl font-black tracking-tight uppercase">
                 More builds <span className="text-[#ff6b4a]">★</span>
               </h3>
               <ul className="mt-4 grid gap-x-10 gap-y-3 md:grid-cols-2">
                 {data.archive.map((p) => (
-                  <li key={p.id} className="font-medium">
-                    <span className="font-black">{p.title}</span>
-                    <span className="opacity-70"> — {p.description}</span>
+                  <li key={p.id} className="relative font-medium">
+                    <span className="font-black"><ProjectTitleLink project={p} /></span>
+                    <span className="opacity-80"> — {p.description}</span>
+                    <ProjectLinks project={p} className="mt-1 text-sm font-black" />
                   </li>
                 ))}
               </ul>
@@ -299,9 +298,9 @@ export default function BentoPop({ data }: { data: SiteData; entryKey?: number }
       </section>
 
       {/* About + toolbox */}
-      <section id="about" className="mx-auto max-w-7xl scroll-mt-10 px-5 pb-20 sm:px-8">
+      <section id="about" className="mx-auto max-w-7xl scroll-mt-10 px-5 pb-11 sm:px-8 sm:pb-16">
         <SectionHead no="03" title="About" highlightWord="me" highlight="#35d99a" sub="The short version — the work above is the proof." />
-        <div className="mt-10 grid gap-6 lg:grid-cols-2">
+        <div className="mt-8 grid gap-5 lg:grid-cols-2">
           <Reveal className="h-full">
             <div className={`${TILE} h-full p-8`} style={{ background: "#35d99a" }}>
               <h3 className="text-3xl font-black tracking-tight uppercase">About me</h3>
@@ -347,9 +346,9 @@ export default function BentoPop({ data }: { data: SiteData; entryKey?: number }
       </section>
 
       {/* Experience */}
-      <section id="experience" className="mx-auto max-w-7xl scroll-mt-10 px-5 pb-20 sm:px-8">
+      <section id="experience" className="mx-auto max-w-7xl scroll-mt-10 px-5 pb-11 sm:px-8 sm:pb-16">
         <SectionHead no="04" title="Experience &" highlightWord="credentials" highlight="#ff6b4a" sub="Where the work happened, and the credentials behind it." />
-        <div className="mt-10 grid gap-6 lg:grid-cols-3">
+        <div className="mt-8 grid gap-5 lg:grid-cols-3">
           <Reveal className="h-full">
             <div className={`${TILE} h-full space-y-8 p-7`}>
               {data.experience.map((e) => (
@@ -410,14 +409,14 @@ export default function BentoPop({ data }: { data: SiteData; entryKey?: number }
       <DesignPreviewStrip />
 
       {/* Contact */}
-      <section id="contact" className="mx-auto max-w-7xl scroll-mt-10 px-5 pb-20 sm:px-8">
+      <section id="contact" className="mx-auto max-w-7xl scroll-mt-10 px-5 pb-11 sm:px-8 sm:pb-16">
         <Reveal>
           <div className={`${TILE} grid gap-10 p-7 sm:p-12 lg:grid-cols-2`} style={{ background: "#ffc900" }}>
             <div className="min-w-0">
               <span className="rounded-full border-[2.5px] border-[#16130e] bg-white px-3 py-0.5 font-mono text-sm font-black shadow-[3px_3px_0_#16130e]">
                 05
               </span>
-              <h2 className="mt-4 text-5xl font-black tracking-tighter uppercase sm:text-7xl">
+              <h2 className="mt-4 text-[40px] font-black tracking-tighter uppercase sm:text-7xl">
                 Let&apos;s talk <span className="text-[#ff6b4a]">★</span>
               </h2>
               {s.availability && <p className="mt-4 max-w-md text-lg font-medium opacity-80">{s.availability} — the fastest way to reach me is email.</p>}

@@ -17,6 +17,13 @@ type Row = Record<string, unknown> & { id: number };
 const inputClass =
   "w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 outline-none focus:border-neutral-900";
 
+// Live site (Vercel) par file upload band hai — wahan link dalna hai.
+// NEXT_PUBLIC_DISABLE_UPLOADS=1 set karne se file inputs hide ho jate hain
+// (API bhi production mein 501 deti hai, ye sirf UI ki safai hai).
+const uploadsDisabled = process.env.NEXT_PUBLIC_DISABLE_UPLOADS === "1";
+const uploadNote =
+  "Online upload band hai live site par — image/video ka link dalo. File upload sirf local par chalta hai.";
+
 export default function CrudEditor({
   resource,
   title,
@@ -220,22 +227,25 @@ export default function CrudEditor({
                         onChange={(e) => setForm((f) => ({ ...f, [field.name]: e.target.value }))}
                         className={inputClass}
                       />
-                      <input
-                        type="file"
-                        aria-label={`Upload ${field.label}`}
-                        accept={
-                          field.type === "upload-image"
-                            ? "image/*"
-                            : field.type === "upload-video"
-                              ? "video/mp4,video/webm,video/quicktime"
-                              : "application/pdf"
-                        }
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) upload(field, file);
-                        }}
-                        className="w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-neutral-950 file:px-4 file:py-2 file:font-semibold file:text-white"
-                      />
+                      {!uploadsDisabled && (
+                        <input
+                          type="file"
+                          aria-label={`Upload ${field.label}`}
+                          accept={
+                            field.type === "upload-image"
+                              ? "image/png,image/jpeg,image/webp,image/gif"
+                              : field.type === "upload-video"
+                                ? "video/mp4,video/webm"
+                                : "application/pdf"
+                          }
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) upload(field, file);
+                          }}
+                          className="w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-neutral-950 file:px-4 file:py-2 file:font-semibold file:text-white"
+                        />
+                      )}
+                      <p className="text-xs text-neutral-500">{uploadNote}</p>
                       {typeof value === "string" && value && field.type === "upload-image" && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={value} alt="" className="h-24 rounded-xl object-cover ring-1 ring-neutral-200" />

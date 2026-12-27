@@ -10,7 +10,9 @@ import {
   FIELD_INFO,
   HoverMedia,
   MobileNav,
+  PortraitImage,
   ProjectLinks,
+  ProjectTitleLink,
   Reveal,
   RotatingWord,
   SocialLinks,
@@ -50,7 +52,7 @@ function SecHead({
         >
           [{index}]
         </span>
-        <h2 className="text-[clamp(2.6rem,7.5vw,6.5rem)] leading-[0.95] font-black tracking-tight break-words uppercase">
+        <h2 className="text-[clamp(2rem,7.5vw,6.5rem)] leading-[0.95] font-black tracking-tight break-words uppercase">
           {title}
         </h2>
         {note && (
@@ -159,11 +161,11 @@ export default function Brutalist({ data }: { data: SiteData; entryKey?: number 
             <span className="ml-auto hidden text-right sm:inline">{s.tagline}</span>
           </div>
 
-          <div className="flex flex-col gap-8 py-10 sm:py-14 min-[641px]:grid min-[641px]:grid-cols-[1.55fr_0.85fr] min-[641px]:items-start min-[641px]:gap-8 lg:gap-16">
+          <div className="flex flex-col gap-6 py-8 sm:py-12 min-[641px]:grid min-[641px]:grid-cols-[1.55fr_0.85fr] min-[641px]:items-start min-[641px]:gap-8 lg:gap-16">
             <div className="min-w-0 max-[641px]:contents">
               <h1 className="leading-[0.92] font-black tracking-tight uppercase max-[641px]:order-1">
-                <span className="slam-in block text-[clamp(3.2rem,8.2vw,10.5rem)]">{firstName}</span>
-                <span className="slam-in d1 block text-[clamp(3.2rem,8.2vw,10.5rem)]">
+                <span className="slam-in block text-[clamp(2.5rem,8.2vw,10.5rem)]">{firstName}</span>
+                <span className="slam-in d1 block text-[clamp(2.5rem,8.2vw,10.5rem)]">
                   <span className="text-[#0a0a0a]">{lastName}</span>
                   <sup className="ml-1 align-super text-[0.22em] font-black" aria-hidden="true">®</sup>
                 </span>
@@ -188,7 +190,7 @@ export default function Brutalist({ data }: { data: SiteData; entryKey?: number 
               <SocialLinks data={data} className="fade-up d3 mt-8 max-[641px]:order-6 font-mono text-[13px] font-bold tracking-[0.14em] uppercase" />
             </div>
 
-            <figure className="pop-in relative mx-auto max-[641px]:order-2 w-full max-w-[340px] min-w-0 pr-3 min-[641px]:mx-0 min-[641px]:max-w-none lg:pr-0">
+            <figure className="pop-in relative mx-auto max-[641px]:order-2 w-full max-w-[225px] min-w-0 pr-3 min-[641px]:mx-0 min-[641px]:max-w-none lg:pr-0">
               <span className="absolute top-4 left-4 z-10 -rotate-3 border-[3px] border-[#0a0a0a] bg-white px-3 py-2 font-mono text-xs font-bold tracking-[0.1em] uppercase shadow-[5px_5px_0_#0a0a0a]">
                 No templates. No filler.
               </span>
@@ -196,10 +198,10 @@ export default function Brutalist({ data }: { data: SiteData; entryKey?: number 
                 Systems, not screens
               </span>
               <div className="border-4 border-[#0a0a0a] bg-white shadow-[12px_12px_0_#0a0a0a]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <PortraitImage
                   src={s.photoUrl || "/noushad.jpg"}
                   alt={`Portrait of ${s.name}`}
+                  priority
                   className="aspect-[4/4.4] w-full object-cover object-top grayscale contrast-125 lg:aspect-[4/4.6]"
                 />
                 <figcaption className="flex flex-wrap justify-between gap-2 border-t-4 border-[#0a0a0a] bg-white px-4 py-3 font-mono text-[11px] font-bold tracking-[0.14em] uppercase">
@@ -247,10 +249,10 @@ export default function Brutalist({ data }: { data: SiteData; entryKey?: number 
       <section aria-label="Proof in numbers" className="bg-[#0a0a0a] text-white">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14">
           <StatsRow
-            itemClassName="min-w-0 border-white px-4 py-8 max-md:odd:border-r max-md:[&:nth-child(-n+2)]:border-b-2 sm:px-6 md:border-l-2 md:first:border-l-0"
-            numberClassName="slam-in text-[clamp(3rem,7vw,6rem)] leading-none font-black tracking-tight"
+            itemClassName="min-w-0 border-white px-4 py-5 sm:py-8 max-md:odd:border-r max-md:[&:nth-child(-n+2)]:border-b-2 sm:px-6 md:border-l-2 md:first:border-l-0"
+            numberClassName="slam-in text-[clamp(1.75rem,7vw,6rem)] leading-none font-black tracking-tight"
             labelClassName="mt-2.5 font-mono text-xs font-bold tracking-[0.16em] uppercase text-white/85"
-            subClassName="mt-0.5 font-mono text-[11px] text-white/55"
+            subClassName="mt-0.5 font-mono text-[11px] text-white/75"
           />
         </div>
       </section>
@@ -272,27 +274,23 @@ export default function Brutalist({ data }: { data: SiteData; entryKey?: number 
       </div>
 
       {/* Work — hard-shadow boxes, hover media reveal */}
-      <section id="work" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 py-16 sm:px-8 sm:py-24 lg:px-14">
+      <section id="work" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 py-11 sm:px-8 sm:py-20 lg:px-14">
         <SecHead
           index="01"
           title={<>Selected <span className="text-outline">Work</span></>}
           note="Six builds that carry the proof. Hover, tap or focus a box to reveal its visual."
         />
-        <div className="mt-12 grid gap-8 pr-2 md:grid-cols-2 md:pr-0">
+        <div className="mt-8 grid gap-6 pr-2 md:grid-cols-2 md:pr-0">
           {data.featured.map((p, i) => (
             <Reveal key={p.id} delay={(i % 2) * 80} className="min-w-0">
-              <article
-                tabIndex={0}
-                aria-label={`${p.title} — ${p.category}. Hover or focus to reveal the project visual.`}
-                className="group flex h-full flex-col border-[3px] border-[#0a0a0a] bg-white shadow-[8px_8px_0_#0a0a0a] transition-all duration-300 outline-none hover:-translate-y-1 hover:shadow-[12px_12px_0_#0a0a0a] focus-visible:-translate-y-1 focus-visible:shadow-[12px_12px_0_#0a0a0a] focus-visible:ring-4 focus-visible:ring-[#0a0a0a] focus-visible:ring-offset-4 focus-visible:ring-offset-[#f4f4f0]"
-              >
+              <article className="group relative flex h-full flex-col border-[3px] border-[#0a0a0a] bg-white shadow-[8px_8px_0_#0a0a0a] transition-all duration-300 hover:-translate-y-1 hover:shadow-[12px_12px_0_#0a0a0a] focus-within:-translate-y-1 focus-within:shadow-[12px_12px_0_#0a0a0a]">
                 <HoverMedia
                   project={p}
                   accent="#ffffff"
                   label="Hover — live visual"
-                  className="aspect-[16/10] w-full border-b-[3px] border-[#0a0a0a] grayscale transition-[filter] duration-500 group-hover:grayscale-0 group-focus-within:grayscale-0"
+                  className="h-[150px] w-full border-b-[3px] sm:h-auto sm:aspect-[21/10] sm:max-h-[260px] border-[#0a0a0a] grayscale transition-[filter] duration-500 group-hover:grayscale-0 group-focus-within:grayscale-0"
                 />
-                <div className="flex flex-1 flex-col p-6">
+                <div className="flex flex-1 flex-col p-5">
                   <div className="flex items-center justify-between gap-3">
                     <span className="border-2 border-[#0a0a0a] bg-[#f4f4f0] px-2.5 py-1 font-mono text-[11px] font-bold tracking-[0.14em] whitespace-nowrap uppercase">
                       {p.category}
@@ -301,18 +299,18 @@ export default function Brutalist({ data }: { data: SiteData; entryKey?: number 
                       {String(i + 1).padStart(2, "0")}
                     </span>
                   </div>
-                  <h3 className="mt-4 text-[clamp(1.45rem,2.6vw,2rem)] leading-tight font-black tracking-tight break-words uppercase">
-                    {p.title}
+                  <h3 className="mt-3 text-[clamp(1.375rem,2.2vw,1.75rem)] leading-tight font-black tracking-tight break-words uppercase">
+                    <ProjectTitleLink project={p} />
                   </h3>
-                  <p className="mt-2.5 leading-relaxed font-medium text-black/80">{p.description}</p>
-                  <ul className="mt-5 flex flex-wrap gap-2">
+                  <p className="mt-2 text-[15px] leading-snug font-medium text-black/80">{p.description}</p>
+                  <ul className="mt-auto flex flex-wrap gap-2 pt-4">
                     {splitList(p.techStack).map((t) => (
                       <li key={t} className="border-2 border-[#0a0a0a] bg-[#f4f4f0] px-2.5 py-1 font-mono text-[11px] font-bold tracking-[0.08em] uppercase">
                         {t}
                       </li>
                     ))}
                   </ul>
-                  <ProjectLinks project={p} className="mt-auto pt-5 font-mono text-[13px] font-bold tracking-[0.1em] uppercase" />
+                  <ProjectLinks project={p} className="pt-4 font-mono text-[13px] font-bold tracking-[0.1em] uppercase" />
                 </div>
               </article>
             </Reveal>
@@ -320,18 +318,19 @@ export default function Brutalist({ data }: { data: SiteData; entryKey?: number 
         </div>
 
         {data.archive.length > 0 && (
-          <div className="mt-16 pr-2 md:pr-0">
+          <div className="mt-12 pr-2 md:pr-0">
             <h3 className="text-[clamp(1.75rem,4vw,2.75rem)] font-black tracking-tight uppercase">More builds</h3>
             <p className="mt-1 font-semibold text-black/60">Earlier work, kept short — the archive behind the selected six.</p>
             <ul className="mt-6 border-[3px] border-[#0a0a0a] bg-white shadow-[8px_8px_0_#0a0a0a]">
               {data.archive.map((p) => (
                 <li
                   key={p.id}
-                  className="grid gap-1 border-b-2 border-[#0a0a0a] px-5 py-4 transition-colors last:border-b-0 hover:bg-[#f4f4f0] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-6 sm:px-6"
+                  className="relative grid gap-1 border-b-2 border-[#0a0a0a] px-5 py-4 transition-colors last:border-b-0 hover:bg-[#f4f4f0] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-6 sm:px-6"
                 >
                   <div className="min-w-0">
-                    <span className="text-lg font-extrabold break-words">{p.title}</span>
-                    <span className="text-black/65"> — {p.description}</span>
+                    <span className="text-lg font-extrabold break-words"><ProjectTitleLink project={p} /></span>
+                    <span className="text-black/70"> — {p.description}</span>
+                    <ProjectLinks project={p} className="mt-1 font-mono text-[13px] font-bold tracking-[0.1em] uppercase" />
                   </div>
                   <span className="font-mono text-[11px] font-bold tracking-[0.14em] whitespace-nowrap uppercase">{p.category}</span>
                 </li>
@@ -343,22 +342,22 @@ export default function Brutalist({ data }: { data: SiteData; entryKey?: number 
 
       {/* Fields */}
       <section id="fields" className="scroll-mt-24 border-y-[3px] border-[#0a0a0a] bg-white">
-        <div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 sm:py-24 lg:px-14">
+        <div className="mx-auto max-w-[1440px] px-5 py-11 sm:px-8 sm:py-20 lg:px-14">
           <SecHead index="02" title={<>Three fields, <span className="text-outline">one builder</span></>} />
-          <div className="mt-12 grid pr-2 md:grid-cols-3 md:pr-0">
+          <div className="mt-8 grid gap-5 pr-2 sm:grid-cols-2 lg:grid-cols-3 lg:pr-0">
             {FIELD_INFO.map((f, i) => (
               <Reveal
                 key={f.name}
                 delay={i * 80}
                 className={`min-w-0 border-[3px] border-[#0a0a0a] shadow-[8px_8px_0_#0a0a0a] ${
-                  i > 0 ? "max-md:-mt-[3px] md:-ml-[3px]" : ""
+                  i === 2 ? "sm:col-span-2 lg:col-span-1" : ""
                 }`}
               >
-                <div className={`h-full p-8 ${i === 1 ? "bg-[#0a0a0a] text-white" : "bg-[#f4f4f0]"}`}>
+                <div className={`h-full p-6 sm:p-7 ${i === 1 ? "bg-[#0a0a0a] text-white" : "bg-[#f4f4f0]"}`}>
                   <p className="font-mono text-[13px] font-bold tracking-[0.16em] uppercase opacity-70">
                     Field 0{i + 1}
                   </p>
-                  <h3 className="mt-3.5 text-[clamp(2rem,3.6vw,3.25rem)] leading-none font-black tracking-tight uppercase">{f.name}</h3>
+                  <h3 className="mt-3 text-[clamp(1.625rem,3vw,2.625rem)] leading-[1.02] font-black tracking-tight break-words uppercase">{f.name}</h3>
                   <p className="mt-4 leading-relaxed font-medium opacity-85">{f.blurb}</p>
                   <ul className="mt-6 space-y-2.5 font-bold">
                     {f.points.map((pt) => (
@@ -376,9 +375,9 @@ export default function Brutalist({ data }: { data: SiteData; entryKey?: number 
       </section>
 
       {/* About + skills */}
-      <section id="about" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 py-16 sm:px-8 sm:py-24 lg:px-14">
+      <section id="about" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 py-11 sm:px-8 sm:py-20 lg:px-14">
         <SecHead index="03" title={<>About <span className="text-outline">me</span></>} note="The short version — the work above is the proof." />
-        <div className="mt-12 grid gap-12 lg:grid-cols-2 lg:gap-16">
+        <div className="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-14">
           <Reveal className="min-w-0">
             <p className="max-w-[56ch] text-[clamp(1.15rem,2vw,1.45rem)] leading-relaxed font-bold">{s.about}</p>
             <ul className="mt-7 max-w-[64ch] space-y-3.5 leading-relaxed font-medium">
@@ -426,13 +425,13 @@ export default function Brutalist({ data }: { data: SiteData; entryKey?: number 
       </section>
 
       {/* Record */}
-      <section id="record" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 pb-20 sm:px-8 lg:px-14">
+      <section id="record" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 pb-12 sm:px-8 sm:pb-16 lg:px-14">
         <SecHead
           index="05"
           title={<>Experience <span className="text-outline">&amp; credentials</span></>}
           note="Where the work happened, and the credentials behind it."
         />
-        <div className="mt-12 grid gap-12 lg:grid-cols-3 lg:gap-10">
+        <div className="mt-8 grid gap-10 lg:grid-cols-3 lg:gap-10">
           {(
             [
               { heading: "Experience", items: data.experience, title: (e: (typeof data.experience)[number]) => e.role, org: (e: (typeof data.experience)[number]) => e.org },
@@ -491,21 +490,21 @@ export default function Brutalist({ data }: { data: SiteData; entryKey?: number 
 
       {/* Contact */}
       <section id="contact" className="scroll-mt-16 border-t-[3px] border-[#0a0a0a] bg-[#0a0a0a] text-white [--outline:#ffffff]">
-        <div className="mx-auto max-w-[1440px] px-5 pt-16 sm:px-8 sm:pt-24 lg:px-14">
+        <div className="mx-auto max-w-[1440px] px-5 pt-11 sm:px-8 sm:pt-20 lg:px-14">
           <SecHead
             dark
             index="06"
             title={<>Let&apos;s <span className="text-outline">talk.</span></>}
             note="Koi opportunity hai zehen mein? The fastest way to reach me is email."
           />
-          <div className="grid items-start gap-12 py-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
+          <div className="grid items-start gap-10 py-10 sm:py-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
             <div className="min-w-0">
               <p className="max-w-[48ch] text-[clamp(1.1rem,2vw,1.4rem)] leading-relaxed font-bold text-white/90">
                 {s.heroIntro}
               </p>
               <a
                 href={`mailto:${s.email}`}
-                className="mt-8 inline-block max-w-full text-[clamp(1.35rem,4.2vw,3.25rem)] leading-tight font-black break-all uppercase underline decoration-4 underline-offset-8 transition-colors hover:bg-white hover:text-black focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-white"
+                className="mt-8 inline-block max-w-full text-[clamp(1rem,3.4vw,2.25rem)] leading-tight font-black whitespace-nowrap uppercase underline decoration-4 underline-offset-8 transition-colors hover:bg-white hover:text-black focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-white"
               >
                 {s.email}
               </a>
@@ -549,7 +548,7 @@ export default function Brutalist({ data }: { data: SiteData; entryKey?: number 
           </div>
         </div>
         <footer className="border-t-[3px] border-white">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-8 gap-y-3 px-5 pt-6 pb-32 font-mono text-xs font-bold tracking-[0.14em] uppercase sm:px-8 lg:px-14">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-8 gap-y-3 px-5 pt-6 pb-20 font-mono text-xs font-bold tracking-[0.14em] uppercase sm:px-8 lg:px-14">
             <span>© {new Date().getFullYear()} {s.name} ■ Black. White. Done.</span>
             <span className="hidden md:inline">{s.availability}</span>
             <a href="#top" className="py-2 underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-white">

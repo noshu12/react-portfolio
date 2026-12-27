@@ -28,7 +28,8 @@
     "dev": "next dev",
     "lint": "eslint .",
     "postinstall": "node scripts/prepare-schema.mjs && prisma generate",
-    "start": "next start"
+    "start": "next start",
+    "test": "tsx --test lib/security.test.ts"
   },
   "version": "1.0.0"
 }

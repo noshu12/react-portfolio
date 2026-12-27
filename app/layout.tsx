@@ -36,34 +36,81 @@ const space = Space_Grotesk({
   preload: false,
 });
 
+const SITE_URL = "https://www.noushadxalam.dev";
+const TITLE = "Noushad Alam — Blockchain · Full-Stack · Data Engineering";
+const DESCRIPTION =
+  "Portfolio of Noushad Alam: smart contracts, full-stack products and data pipelines. 21 smart contract projects, escrow-based marketplace, satellite-data platforms.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.noushadxalam.dev"),
-  title: "Noushad Alam — Blockchain · Full-Stack · Data Engineering",
-  description:
-    "Portfolio of Noushad Alam: smart contracts, full-stack products and data pipelines. 21 smart contract projects, escrow-based marketplace, satellite-data platforms.",
+  metadataBase: new URL(SITE_URL),
+  title: TITLE,
+  description: DESCRIPTION,
   keywords: ["Noushad Alam", "Blockchain Developer", "Full-Stack Developer", "Data Engineer", "Solidity", "Next.js"],
-  authors: [{ name: "Noushad Alam" }],
-  robots: { index: true, follow: true },
+  authors: [{ name: "Noushad Alam", url: SITE_URL }],
+  creator: "Noushad Alam",
+  publisher: "Noushad Alam",
+  category: "technology",
+  alternates: { canonical: "/" },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large" },
+  },
   openGraph: {
-    title: "Noushad Alam — Blockchain · Full-Stack · Data Engineering",
+    title: TITLE,
     description: "Smart contracts, full-stack products and data pipelines. Systems, not screens.",
     type: "website",
-    url: "https://www.noushadxalam.dev",
+    url: SITE_URL,
     siteName: "Noushad Alam",
-    images: [{ url: "/noushad.jpg", alt: "Noushad Alam" }],
+    locale: "en_US",
+    images: [{ url: "/noushad.jpg", width: 1614, height: 1284, alt: "Noushad Alam" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Noushad Alam — Blockchain · Full-Stack · Data Engineering",
+    title: TITLE,
     description: "Smart contracts, full-stack products and data pipelines.",
-    images: ["/noushad.jpg"],
+    images: [{ url: "/noushad.jpg", alt: "Noushad Alam" }],
   },
+};
+
+// Person structured data for search engines. No location, no phone —
+// same content rules as the visible site.
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Noushad Alam",
+  url: SITE_URL,
+  image: `${SITE_URL}/noushad.jpg`,
+  jobTitle: "Software Developer",
+  email: "alamnoushad081@gmail.com",
+  sameAs: [
+    "https://github.com/noshu12",
+    "https://www.linkedin.com/in/noushad-alam-9a1aab25b/",
+  ],
+  knowsAbout: [
+    "Blockchain",
+    "Solidity",
+    "Smart Contracts",
+    "Full-Stack Development",
+    "Next.js",
+    "Data Engineering",
+    "ETL Pipelines",
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${bricolage.variable} ${archivo.variable} ${fraunces.variable} ${jetbrains.variable} ${space.variable}`}>
-      <body className="font-sans">{children}</body>
+      <body className="font-sans">
+        <script
+          type="application/ld+json"
+          // Escape "<" so the JSON can never break out of the script tag.
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+        {children}
+      </body>
     </html>
   );
 }

@@ -63,7 +63,7 @@ export default function DesignSwitcher({ data }: { data: SiteData }) {
 
   return (
     <>
-      <div key={`${index}-${visit}`} className="design-enter pb-24 sm:pb-28">
+      <div key={`${index}-${visit}`} className="design-enter pb-16 sm:pb-20">
         <Active data={data} entryKey={visit} />
       </div>
 
@@ -71,19 +71,19 @@ export default function DesignSwitcher({ data }: { data: SiteData }) {
         type="button"
         onClick={next}
         aria-label={`Switch design. Current: ${DESIGNS[index].name}, ${index + 1} of ${DESIGNS.length}. Press for the next design.`}
-        className="group fixed right-3 bottom-3 z-[80] flex scale-90 items-center gap-2 rounded-full bg-neutral-900/95 py-1.5 pr-3 pl-2 text-white shadow-2xl ring-1 ring-white/25 backdrop-blur transition-transform duration-300 hover:scale-95 active:scale-90 sm:right-6 sm:bottom-6 sm:scale-100 sm:gap-2.5 sm:py-2 sm:pr-4 sm:pl-3"
+        className="group fixed right-3 bottom-3 z-[80] flex h-10 items-center gap-2 rounded-full bg-neutral-900/95 pr-3 pl-1.5 text-white shadow-2xl ring-1 ring-white/25 backdrop-blur transition-transform duration-300 hover:scale-[1.03] active:scale-95 sm:right-5 sm:bottom-5 sm:h-11 sm:gap-2.5 sm:pr-4 sm:pl-2"
       >
-        <span aria-hidden="true" className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#c8f31d] sm:h-8 sm:w-8 text-neutral-900 transition-transform duration-500 group-hover:rotate-180">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <span aria-hidden="true" className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#c8f31d] text-neutral-900 transition-transform duration-500 group-hover:rotate-180 sm:h-7 sm:w-7">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-2.64-6.36" />
             <path d="M21 3v6h-6" />
           </svg>
         </span>
         <span className="text-left leading-tight">
-          <span className="block text-[10px] font-medium tracking-[0.18em] text-white/60 uppercase">
+          <span className="hidden text-[9px] font-medium tracking-[0.18em] text-white/70 uppercase sm:block">
             Design {index + 1}/{DESIGNS.length}
           </span>
-          <span className="block text-xs font-semibold whitespace-nowrap sm:text-sm">{DESIGNS[index].name}</span>
+          <span className="block text-[11px] leading-none font-semibold whitespace-nowrap sm:text-[13px]">{DESIGNS[index].name}</span>
         </span>
       </button>
     </>

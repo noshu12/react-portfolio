@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { SiteData } from "@/lib/types";
 import { splitLines, splitList } from "@/lib/types";
-import { ContactForm, CvButton, DesignPreviewStrip, FIELD_INFO, HoverMedia, ProjectLinks, STATS } from "./shared";
+import { ContactForm, CvButton, DesignPreviewStrip, FIELD_INFO, HoverMedia, PortraitImage, ProjectLinks, ProjectTitleLink, STATS } from "./shared";
 
 const ROLES = ["Full-Stack Developer", "Blockchain Developer", "Data Engineer", "System Builder"];
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&@$";
@@ -28,7 +28,7 @@ function Counter({ value, run }: { value: number; run: boolean }) {
     let raf = 0; let t0: number | null = null;
     const step = (ts: number) => {
       if (!t0) t0 = ts;
-      const p = Math.max(0, Math.min(1, (ts - t0) / 1150));
+      const p = Math.max(0, Math.min(1, (ts - t0) / 650));
       setShown(Math.max(0, Math.round(value * (1 - Math.pow(1 - p, 3)))));
       if (p < 1) raf = requestAnimationFrame(step);
     };
@@ -227,15 +227,19 @@ export default function JawDropping({ data, entryKey = 0 }: { data: SiteData; en
     };
     const measure = () => {
       if (!wide.matches || reduced) { wrap.style.height = ""; track.style.transform = ""; dist = 0; return; }
-      dist = Math.max(0, track.scrollWidth - window.innerWidth);
+      // offsetWidth = full track incl. side padding + gaps; cards are
+      // flex:0 0 auto at a fixed width, so translate can never overlap them.
+      dist = Math.max(0, track.offsetWidth - window.innerWidth);
       wrap.style.height = `${window.innerHeight + dist}px`; update();
     };
     const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", measure); window.addEventListener("load", measure);
     if (document.fonts?.ready) void document.fonts.ready.then(measure);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    ro?.observe(track);
     measure();
-    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", measure); window.removeEventListener("load", measure); };
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", measure); window.removeEventListener("load", measure); ro?.disconnect(); };
   }, [data.featured.length]);
 
   useEffect(() => {
@@ -285,8 +289,7 @@ export default function JawDropping({ data, entryKey = 0 }: { data: SiteData; en
           <h1 aria-label="Noushad Alam">
             <span className="row row-name"><SplitWord text="Noushad" /></span>
             <span className="hero-photo" data-cursor="HELLO">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={s.photoUrl || "/noushad.jpg"} alt="Portrait of Noushad Alam in a blue suit" />
+              <PortraitImage src={s.photoUrl || "/noushad.jpg"} alt="Portrait of Noushad Alam in a blue suit" priority sizes="(max-width: 640px) 210px, 360px" />
             </span>
             <span className="row row-alam"><SplitWord text="Alam" className="outline" /><span className="star" aria-hidden="true">✦</span></span>
           </h1>
@@ -343,11 +346,11 @@ export default function JawDropping({ data, entryKey = 0 }: { data: SiteData; en
               </div>
               <div className="hscroll"><div ref={trackRef} className="htrack">
                 {data.featured.map((p, i) => (
-                  <article key={p.id} className="card group" tabIndex={0} data-cursor={`0${i + 1}`} aria-label={p.title}>
+                  <article key={p.id} className="card group" data-cursor={`0${i + 1}`}>
                     <div className="ghost-num" aria-hidden="true">0{i + 1}</div>
-                    <HoverMedia project={p} dark accent="#c8f542" className="aspect-[16/7] w-full shrink-0 rounded-2xl" label="Live visual" />
+                    <HoverMedia project={p} dark accent="#c8f542" className="aspect-[16/9] max-h-[155px] min-[641px]:max-h-[260px] w-full shrink-0 rounded-2xl" label="Live visual" />
                     <p className="c-tag">{p.category}</p>
-                    <h3>{p.title}</h3>
+                    <h3><ProjectTitleLink project={p} /></h3>
                     <p className="c-lead">{p.description}</p>
                     <div className="chips">{splitList(p.techStack).map((t) => <span key={t}>{t}</span>)}</div>
                     <ProjectLinks project={p} className="font-mono text-sm text-[#82a6ff]" />
@@ -365,7 +368,7 @@ export default function JawDropping({ data, entryKey = 0 }: { data: SiteData; en
             <h3>More builds — the archive</h3>
             {data.archive.map((p) => (
               <div key={p.id} className="arch-row">
-                <span className="a-name">{p.title}</span><span className="a-kind">{p.category}</span>
+                <span className="a-name"><ProjectTitleLink project={p} /></span><span className="a-kind">{p.category}</span>
                 <ProjectLinks project={p} className="font-mono text-xs text-[#82a6ff]" />
               </div>
             ))}
@@ -378,8 +381,7 @@ export default function JawDropping({ data, entryKey = 0 }: { data: SiteData; en
           </div>
           <div className="about-grid">
             <div className="about-photo cine-reveal" data-cursor="YE BHI MAIN">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="about-img" src={s.photoUrl || "/noushad.jpg"} alt="Portrait of Noushad Alam" />
+              <PortraitImage className="about-img" src={s.photoUrl || "/noushad.jpg"} alt="Portrait of Noushad Alam" sizes="(max-width: 900px) 460px, 520px" />
               <span className="badge"><i>●</i> Ye bhi main hun</span>
             </div>
             <div>

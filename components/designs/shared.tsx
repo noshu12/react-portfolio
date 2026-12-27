@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { ProjectData, SiteData } from "@/lib/types";
 import ProjectAnimation from "./ProjectAnimation";
@@ -14,23 +15,19 @@ export const FIELD_INFO = [
   },
   {
     name: "Full-Stack",
-    color: "#ea580c",
+    color: "#c2410c",
     blurb:
       "Complete products, not demos: marketplaces with escrow payments, admin panels, APIs and interfaces people can actually use every day.",
     points: ["React & Next.js", "Node.js REST APIs", "MongoDB & PostgreSQL", "Admin panels & dashboards"],
   },
   {
     name: "Data Engineering",
-    color: "#0d9488",
+    color: "#0f766e",
     blurb:
       "Pipelines that move and model data reliably — from satellite imagery and APIs into warehouses that reporting can trust.",
     points: ["Python & SQL", "Apache Airflow ETL", "Snowflake & Databricks", "Google Earth Engine"],
   },
 ];
-
-export function fieldColor(category: string): string {
-  return FIELD_INFO.find((f) => f.name === category)?.color ?? "#334155";
-}
 
 /** The one stats set shown in every design. The two 152s are both real:
  * 152 passing smart-contract tests, and (labelled in the KUCIP project
@@ -45,9 +42,9 @@ export const STATS = [
 export function StatsRow({
   className = "",
   itemClassName = "",
-  numberClassName = "text-5xl font-black tracking-tight",
-  labelClassName = "mt-1 text-xs font-bold tracking-[0.2em] uppercase opacity-70",
-  subClassName = "mt-0.5 text-[11px] opacity-55",
+  numberClassName = "text-[28px] font-black tracking-tight sm:text-5xl",
+  labelClassName = "mt-1 text-xs font-bold tracking-[0.2em] uppercase opacity-80",
+  subClassName = "mt-0.5 text-[11px] opacity-75",
 }: {
   className?: string;
   itemClassName?: string;
@@ -194,13 +191,20 @@ export function ProjectMedia({
     );
   }
   if (project.imageUrl) {
+    if (project.imageUrl.startsWith("http://")) {
+      return (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={project.imageUrl} alt={project.title} className={`object-cover ${className}`} loading="lazy" />
+      );
+    }
     return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
+      <Image
         src={project.imageUrl}
         alt={project.title}
+        width={1200}
+        height={750}
+        sizes="(max-width: 640px) 92vw, (max-width: 1152px) 50vw, 640px"
         className={`object-cover ${className}`}
-        loading="lazy"
       />
     );
   }
@@ -210,7 +214,7 @@ export function ProjectMedia({
 
 /** True only for a real repo/site URL — a bare profile root such as
  * https://github.com/noshu12 is not a project link and is hidden. */
-function isRealProjectUrl(url: string): boolean {
+export function isRealProjectUrl(url: string): boolean {
   if (!url) return false;
   try {
     const u = new URL(url);
@@ -220,6 +224,78 @@ function isRealProjectUrl(url: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** Portrait via next/image (responsive sizes, priority for hero LCP).
+ * Plain http:// sources fall back to <img> (not in remotePatterns). */
+export function PortraitImage({
+  src,
+  alt,
+  className = "",
+  sizes = "(max-width: 640px) 230px, (max-width: 1024px) 300px, 360px",
+  priority = false,
+  style,
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+  sizes?: string;
+  priority?: boolean;
+  style?: React.CSSProperties;
+}) {
+  if (src.startsWith("http://")) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={src} alt={alt} className={className} style={style} loading={priority ? "eager" : "lazy"} />
+    );
+  }
+  return (
+    <Image src={src} alt={alt} width={720} height={900} sizes={sizes} priority={priority} className={className} style={style} />
+  );
+}
+
+/** Where a card click goes: live site first, code as fallback.
+ * Only real project URLs (bare GitHub profile roots excluded). */
+export function projectHref(project: ProjectData): string {
+  if (isRealProjectUrl(project.liveUrl)) return project.liveUrl;
+  if (isRealProjectUrl(project.codeUrl)) return project.codeUrl;
+  return "";
+}
+
+/**
+ * Project title as the card's main link. With `stretched` (default) its
+ * ::after covers the nearest positioned ancestor (the card / archive
+ * row), so clicking anywhere on the card — diagram included — opens
+ * the project in a new tab. ProjectLinks sits above it (z-index), so
+ * Live/Code stay separately clickable; no nested anchors. Keyboard:
+ * this link is the tab stop; the diagram link is mouse-only.
+ */
+export function ProjectTitleLink({
+  project,
+  className = "",
+  stretched = true,
+  children,
+}: {
+  project: ProjectData;
+  className?: string;
+  stretched?: boolean;
+  children?: React.ReactNode;
+}) {
+  const href = projectHref(project);
+  const label = children ?? project.title;
+  if (!href) return <span className={className}>{label}</span>;
+  const kind = isRealProjectUrl(project.liveUrl) ? "live site" : "code";
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={`Open ${project.title} (${kind}, new tab)`}
+      className={`${stretched ? "project-stretched-link " : ""}hover:underline hover:underline-offset-4 ${className}`}
+    >
+      {label}
+    </a>
+  );
 }
 
 /**
@@ -241,23 +317,43 @@ export function HoverMedia({
   accent?: string;
   label?: string;
 }) {
-  return (
-    <div
-      className={`hover-media group/media relative overflow-hidden ${className}`}
-      style={{ ["--hm-accent" as string]: accent }}
-    >
+  const href = project.videoUrl ? "" : projectHref(project);
+  const inner = (
+    <>
       <div className="hover-media-inner h-full w-full">
         <ProjectMedia project={project} dark={dark} className="h-full w-full" />
       </div>
       <span className="hover-media-shine" aria-hidden="true" />
       <span
-        className="hover-media-badge pointer-events-none absolute bottom-3 left-3 z-10 rounded-full px-3 py-1 font-mono text-[10px] font-bold tracking-[0.18em] uppercase"
+        className="hover-media-badge pointer-events-none absolute top-2 right-2 z-10 rounded-full px-2 py-0.5 font-mono text-[9px] font-bold tracking-[0.14em] uppercase"
         style={{ background: accent, color: "#050b24" }}
         aria-hidden="true"
       >
         ▶ {label}
       </span>
-    </div>
+    </>
+  );
+  const cls = `hover-media group/media relative block overflow-hidden ${className}`;
+  const style = { ["--hm-accent" as string]: accent };
+  if (!href) {
+    return (
+      <div className={cls} style={style}>
+        {inner}
+      </div>
+    );
+  }
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      tabIndex={-1}
+      aria-hidden="true"
+      className={cls}
+      style={style}
+    >
+      {inner}
+    </a>
   );
 }
 
@@ -272,7 +368,7 @@ export function ProjectLinks({
   const code = isRealProjectUrl(project.codeUrl) ? project.codeUrl : "";
   if (!live && !code) return null;
   return (
-    <div className={`flex flex-wrap gap-4 ${className}`}>
+    <div className={`project-links relative z-[2] flex flex-wrap gap-4 ${className}`}>
       {live && (
         <a href={live} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:opacity-70">
           Live site ↗
@@ -317,6 +413,12 @@ export function ContactForm({
 }) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState("");
+  // Anti-spam: mount time sent with the payload; the API silently
+  // accepts (and drops) submissions that arrive implausibly fast.
+  const startedAtRef = useRef(0);
+  useEffect(() => {
+    startedAtRef.current = Date.now();
+  }, []);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -333,6 +435,8 @@ export function ContactForm({
           email: fd.get("email"),
           subject: fd.get("subject"),
           body: fd.get("body"),
+          website: fd.get("website") ?? "",
+          startedAt: startedAtRef.current,
         }),
       });
       const json = await res.json().catch(() => ({}));
@@ -358,7 +462,12 @@ export function ContactForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-4">
+    <form onSubmit={onSubmit} className="relative grid gap-4">
+      {/* Honeypot: hidden from people, tempting to bots. Absolutely
+          positioned so it causes no layout shift. */}
+      <div aria-hidden="true" className="pointer-events-none absolute top-auto -left-[9999px] h-px w-px overflow-hidden opacity-0">
+        <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="cf-name" className={labelClass}>Your name</label>
@@ -400,12 +509,12 @@ export function AnimatedCounter({ value, suffix = "", className = "" }: { value:
       observer.disconnect();
       const start = performance.now();
       const tick = (now: number) => {
-        const p = Math.max(0, Math.min(1, (now - start) / 1400));
+        const p = Math.max(0, Math.min(1, (now - start) / 650));
         setShown(Math.max(0, Math.round(value * (1 - Math.pow(1 - p, 3)))));
         if (p < 1) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
-    }, { threshold: 0.4 });
+    }, { threshold: 0.05, rootMargin: "0px 0px 15% 0px" });
     observer.observe(el);
     return () => observer.disconnect();
   }, [value]);
@@ -422,129 +531,102 @@ export function RotatingWord({ words, className = "" }: { words: string[]; class
   return <span key={i} className={`word-swap ${className}`}>{words[i]}</span>;
 }
 
-/** Scramble-decode word (Cinematic hero). */
-export function ScrambleWord({ words, className = "" }: { words: string[]; className?: string }) {
-  const [text, setText] = useState(words[0]);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/@";
-    let idx = 0;
-    let raf = 0;
-    const run = () => {
-      idx = (idx + 1) % words.length;
-      const target = words[idx];
-      const start = performance.now();
-      const tick = (now: number) => {
-        const p = Math.min(1, (now - start) / 650);
-        const settled = Math.floor(target.length * p);
-        setText(target.split("").map((c, i) => (i < settled || c === " " ? c : chars[Math.floor(Math.random() * chars.length)])).join(""));
-        if (p < 1) raf = requestAnimationFrame(tick); else setText(target);
-      };
-      raf = requestAnimationFrame(tick);
-    };
-    const t = setInterval(run, 2800);
-    return () => { clearInterval(t); cancelAnimationFrame(raf); };
-  }, [words]);
-  return <span className={className}>{text}</span>;
-}
-
-/** Typewriter line with blinking caret (Retro Terminal hero). */
-export function Typewriter({ words, className = "" }: { words: string[]; className?: string }) {
-  const [text, setText] = useState("");
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setText(words[0]); return; }
-    let word = 0, pos = 0, deleting = false, timer: ReturnType<typeof setTimeout>;
-    const step = () => {
-      const current = words[word];
-      pos += deleting ? -1 : 1;
-      setText(current.slice(0, pos));
-      let delay = deleting ? 34 : 68;
-      if (!deleting && pos === current.length) { delay = 1700; deleting = true; }
-      else if (deleting && pos === 0) { deleting = false; word = (word + 1) % words.length; delay = 350; }
-      timer = setTimeout(step, delay);
-    };
-    timer = setTimeout(step, 300);
-    return () => clearTimeout(timer);
-  }, [words]);
-  return (
-    <span className={className}>
-      {text}
-      <span className="blink-caret" aria-hidden="true">▌</span>
-    </span>
-  );
-}
-
 const DESIGN_PREVIEWS = [
-  { name: "Swiss Grid", bg: "#ffffff", fg: "#000000", accent: "#e30613", font: "font-grotesk" },
-  { name: "Brutalist", bg: "#ffffff", fg: "#000000", accent: "#000000", font: "font-sans" },
-  { name: "Retro Terminal", bg: "#03120a", fg: "#33ff66", accent: "#33ff66", font: "font-mono" },
-  { name: "Paper Collage", bg: "#f6ecd7", fg: "#2b2118", accent: "#ef476f", font: "font-serif" },
-  { name: "Cream Editorial", bg: "#f2eee1", fg: "#1c1a14", accent: "#ea580c", font: "font-sans" },
-  { name: "Bento Pop", bg: "#ffe45e", fg: "#000000", accent: "#ff70a6", font: "font-sans" },
-  { name: "Cinematic Navy", bg: "#050b24", fg: "#ffffff", accent: "#c8f31d", font: "font-grotesk" },
+  { name: "Swiss Grid", bg: "#ffffff", fg: "#000000", accent: "#e30613", accentText: "#ffffff", font: "font-grotesk" },
+  { name: "Brutalist", bg: "#ffffff", fg: "#000000", accent: "#000000", accentText: "#ffffff", font: "font-sans" },
+  { name: "Retro Terminal", bg: "#03120a", fg: "#33ff66", accent: "#33ff66", accentText: "#03120a", font: "font-mono" },
+  { name: "Paper Collage", bg: "#f6ecd7", fg: "#2b2118", accent: "#ef476f", accentText: "#2b2118", font: "font-serif" },
+  { name: "Cream Editorial", bg: "#f2eee1", fg: "#1c1a14", accent: "#ea580c", accentText: "#1c1a14", font: "font-sans" },
+  { name: "Bento Pop", bg: "#ffe45e", fg: "#000000", accent: "#ff70a6", accentText: "#000000", font: "font-sans" },
+  { name: "Cinematic Navy", bg: "#050b24", fg: "#ffffff", accent: "#c8f31d", accentText: "#050b24", font: "font-grotesk" },
 ];
 
 /**
- * Bottom section: previews of all 7 designs in an auto horizontal
- * scrolling strip. Clicking a card switches the whole site to that
- * design (DesignSwitcher listens for the event).
+ * Bottom section: previews of all 7 designs in a horizontal strip.
+ * Starts aligned (first card fully visible), auto-advances one card at
+ * a time with scroll-snap so a card is never left permanently cut,
+ * pauses on hover / focus / touch, and loops back to the start.
+ * Clicking a card switches the whole site to that design
+ * (DesignSwitcher listens for the event).
  */
 export function DesignPreviewStrip({ dark = false }: { dark?: boolean }) {
-  const cards = [...DESIGN_PREVIEWS, ...DESIGN_PREVIEWS];
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const pausedRef = useRef(false);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setInterval(() => {
+      if (pausedRef.current || document.hidden) return;
+      const card = el.querySelector<HTMLElement>("[data-preview-card]");
+      const step = card ? card.offsetWidth + 20 : 300;
+      const max = el.scrollWidth - el.clientWidth;
+      if (el.scrollLeft >= max - 8) el.scrollTo({ left: 0, behavior: "smooth" });
+      else el.scrollBy({ left: step, behavior: "smooth" });
+    }, 3200);
+    return () => clearInterval(timer);
+  }, []);
+  const pause = (v: boolean) => () => { pausedRef.current = v; };
   return (
-    <section aria-label="All seven designs" className="overflow-hidden py-14">
-      <div className="mx-auto mb-7 flex max-w-7xl flex-wrap items-end justify-between gap-3 px-5 sm:px-8">
-        <h2 className="text-3xl font-black tracking-tight uppercase sm:text-5xl">
+    <section aria-label="All seven designs" className="overflow-hidden py-10 sm:py-14">
+      <div className="mx-auto mb-6 flex max-w-7xl flex-wrap items-end justify-between gap-3 px-5 sm:px-8">
+        <h2 className="text-[28px] font-black tracking-tight uppercase sm:text-5xl">
           7 designs, one site
         </h2>
-        <p className={`font-mono text-xs tracking-[0.25em] uppercase ${dark ? "text-white/60" : "opacity-60"}`}>
+        <p className={`font-mono text-xs tracking-[0.25em] uppercase ${dark ? "text-white/70" : "opacity-70"}`}>
           Tap a preview to switch →
         </p>
       </div>
-      <div className="preview-strip overflow-hidden">
-        <div className="preview-track flex w-max gap-5 px-5">
-          {cards.map((d, i) => {
-            const index = i % DESIGN_PREVIEWS.length;
-            return (
-              <button
-                key={i}
-                type="button"
-                aria-label={`Switch to design ${index + 1}: ${d.name}`}
-                onClick={() =>
-                  window.dispatchEvent(new CustomEvent("switch-design", { detail: index }))
-                }
-                className="group w-64 shrink-0 overflow-hidden rounded-2xl text-left shadow-lg ring-1 ring-black/15 transition duration-300 hover:-translate-y-1.5 sm:w-72"
-                style={{ background: d.bg, color: d.fg }}
+      <div
+        ref={scrollRef}
+        className="preview-scroll overflow-x-auto"
+        onMouseEnter={pause(true)}
+        onMouseLeave={pause(false)}
+        onFocus={pause(true)}
+        onBlur={pause(false)}
+        onTouchStart={pause(true)}
+        onTouchEnd={pause(false)}
+      >
+        <div className="flex w-max gap-5 px-5 sm:px-8">
+          {DESIGN_PREVIEWS.map((d, index) => (
+            <button
+              key={d.name}
+              type="button"
+              data-preview-card
+              aria-label={`Switch to design ${index + 1}: ${d.name}`}
+              onClick={() =>
+                window.dispatchEvent(new CustomEvent("switch-design", { detail: index }))
+              }
+              className="preview-card group w-60 shrink-0 overflow-hidden rounded-2xl text-left shadow-lg ring-1 ring-black/15 transition duration-300 hover:-translate-y-1.5 sm:w-72"
+              style={{ background: d.bg, color: d.fg }}
+            >
+              <span className="block p-5">
+                <span className="flex items-center justify-between font-mono text-[10px] tracking-[0.25em] uppercase opacity-80">
+                  <span>Design {index + 1}/7</span>
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: d.accent }} />
+                </span>
+                <span className={`mt-4 block text-[26px] leading-[0.92] font-black tracking-tighter uppercase ${d.font}`}>
+                  Noushad
+                  <br />
+                  Alam<span style={{ color: d.accent }}>.</span>
+                </span>
+                <span className="mt-4 block h-1.5 w-16" style={{ background: d.accent }} />
+                <span className="mt-3 block text-[11px] leading-relaxed opacity-80">
+                  Blockchain · Full-Stack · Data Engineering
+                </span>
+                <span className="mt-5 flex gap-1.5" aria-hidden="true">
+                  {[0, 1, 2].map((n) => (
+                    <span key={n} className="h-7 flex-1 rounded-md opacity-25" style={{ background: d.fg }} />
+                  ))}
+                </span>
+              </span>
+              <span
+                className="block px-5 py-3 font-mono text-xs font-bold tracking-[0.2em] uppercase transition group-hover:opacity-80"
+                style={{ background: d.accent, color: d.accentText }}
               >
-                <span className="block p-5">
-                  <span className="flex items-center justify-between font-mono text-[10px] tracking-[0.25em] uppercase opacity-70">
-                    <span>Design {index + 1}/7</span>
-                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: d.accent }} />
-                  </span>
-                  <span className={`mt-4 block text-[26px] leading-[0.92] font-black tracking-tighter uppercase ${d.font}`}>
-                    Noushad
-                    <br />
-                    Alam<span style={{ color: d.accent }}>.</span>
-                  </span>
-                  <span className="mt-4 block h-1.5 w-16" style={{ background: d.accent }} />
-                  <span className="mt-3 block text-[11px] leading-relaxed opacity-70">
-                    Blockchain · Full-Stack · Data Engineering
-                  </span>
-                  <span className="mt-5 flex gap-1.5" aria-hidden="true">
-                    {[0, 1, 2].map((n) => (
-                      <span key={n} className="h-7 flex-1 rounded-md opacity-25" style={{ background: d.fg }} />
-                    ))}
-                  </span>
-                </span>
-                <span
-                  className="block px-5 py-3 font-mono text-xs font-bold tracking-[0.2em] uppercase transition group-hover:opacity-80"
-                  style={{ background: d.accent, color: d.name === "Cinematic Navy" || d.name === "Bento Pop" || d.name === "Retro Terminal" ? "#050b24" : "#ffffff" }}
-                >
-                  {d.name} →
-                </span>
-              </button>
-            );
-          })}
+                {d.name} →
+              </span>
+            </button>
+          ))}
         </div>
       </div>
     </section>
