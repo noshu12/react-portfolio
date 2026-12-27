@@ -64,7 +64,7 @@ export default function AdminInboxPage() {
     <div>
       <h1 className="text-3xl font-black tracking-tight">Inbox</h1>
       <p className="mt-1 max-w-xl text-neutral-600">
-        Contact-form messages from the website. {unread > 0 ? `${unread} unread.` : "All read."} Messages are
+        Contact-form messages from the website. {loading ? "Loading…" : unread > 0 ? `${unread} unread.` : "All read."} Messages are
         always saved here; email copies also arrive once the free Resend key is added (see README).
       </p>
 

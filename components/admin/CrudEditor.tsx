@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export interface FieldConfig {
   name: string;
@@ -17,12 +17,12 @@ type Row = Record<string, unknown> & { id: number };
 const inputClass =
   "w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 outline-none focus:border-neutral-900";
 
-// Live site (Vercel) par file upload band hai — wahan link dalna hai.
-// NEXT_PUBLIC_DISABLE_UPLOADS=1 set karne se file inputs hide ho jate hain
-// (API bhi production mein 501 deti hai, ye sirf UI ki safai hai).
+// File upload is disabled on the live site (Vercel) — paste a link there.
+// Setting NEXT_PUBLIC_DISABLE_UPLOADS=1 hides the file inputs
+// (the API also returns 501 in production; this is only UI cleanup).
 const uploadsDisabled = process.env.NEXT_PUBLIC_DISABLE_UPLOADS === "1";
 const uploadNote =
-  "Online upload band hai live site par — image/video ka link dalo. File upload sirf local par chalta hai.";
+  "Uploads are disabled on the live site — paste an image/video link instead. File upload only works locally.";
 
 export default function CrudEditor({
   resource,
@@ -48,23 +48,49 @@ export default function CrudEditor({
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (): Promise<Row[]> => {
     setLoading(true);
     const res = await fetch(`/api/admin/${resource}`);
     const json = await res.json().catch(() => []);
-    if (res.ok && Array.isArray(json)) setRows(json);
-    else setError("Could not load. Are you logged in?");
+    let loaded: Row[] = [];
+    if (res.ok && Array.isArray(json)) {
+      loaded = json;
+      setRows(json);
+    } else setError("Could not load. Are you logged in?");
     setLoading(false);
+    return loaded;
   }, [resource]);
 
+  const autoOpened = useRef(false);
+
   useEffect(() => {
-    load();
+    // Dashboard "Add a project" links here with ?new=1 — open the new-entry
+    // form straight away once the existing rows (and their order values) load.
+    load().then((loaded) => {
+      if (autoOpened.current) return;
+      autoOpened.current = true;
+      if (new URLSearchParams(window.location.search).get("new") === "1") {
+        startCreate(loaded);
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load]);
 
-  function startCreate() {
+  function startCreate(sourceRows: Row[] = rows) {
     const initial: Record<string, unknown> = {};
     for (const f of fields) {
-      initial[f.name] = f.type === "checkbox" ? false : f.type === "number" ? rows.length + 1 : "";
+      if (f.type === "checkbox") {
+        initial[f.name] = false;
+      } else if (f.type === "number") {
+        // Next free order: one past the highest existing value, so gaps in
+        // the sequence (e.g. archive orders 11-18) never cause a collision.
+        const existing = sourceRows
+          .map((r) => Number(r[f.name]))
+          .filter((n) => Number.isFinite(n));
+        initial[f.name] = existing.length ? Math.max(...existing) + 1 : 1;
+      } else {
+        initial[f.name] = "";
+      }
     }
     setForm(initial);
     setCreating(true);
@@ -155,8 +181,9 @@ export default function CrudEditor({
         {!showForm && (
           <button
             type="button"
-            onClick={startCreate}
-            className="rounded-full bg-neutral-950 px-6 py-2.5 font-semibold text-white transition hover:opacity-80"
+            onClick={() => startCreate()}
+            disabled={loading}
+            className="rounded-full bg-neutral-950 px-6 py-2.5 font-semibold text-white transition hover:opacity-80 disabled:opacity-50"
           >
             + Add new
           </button>
@@ -305,16 +332,16 @@ export default function CrudEditor({
         ) : (
           <ul className="divide-y divide-neutral-100">
             {rows.map((row) => (
-              <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
-                <div className="min-w-0">
+              <li key={row.id} className="flex items-center gap-3 px-6 py-4">
+                <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{rowTitle(row)}</p>
                   {rowSubtitle && <p className="truncate text-sm text-neutral-500">{rowSubtitle(row)}</p>}
                 </div>
-                <div className="flex gap-2">
+                <div className="flex shrink-0 gap-2">
                   <button
                     type="button"
                     onClick={() => startEdit(row)}
-                    className="rounded-full border border-neutral-300 px-4 py-1.5 text-sm font-semibold transition hover:border-neutral-900"
+                    className="w-24 rounded-full border border-neutral-300 px-4 py-1.5 text-center text-sm font-semibold transition hover:border-neutral-900"
                   >
                     Edit
                   </button>
@@ -322,7 +349,7 @@ export default function CrudEditor({
                     type="button"
                     onClick={() => remove(row)}
                     disabled={busy}
-                    className="rounded-full border border-red-300 px-4 py-1.5 text-sm font-semibold text-red-700 transition hover:bg-red-600 hover:text-white disabled:opacity-50"
+                    className="w-24 rounded-full border border-red-300 px-4 py-1.5 text-center text-sm font-semibold text-red-700 transition hover:bg-red-600 hover:text-white disabled:opacity-50"
                   >
                     Delete
                   </button>

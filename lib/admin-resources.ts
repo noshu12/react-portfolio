@@ -1,5 +1,5 @@
 import { prisma } from "./db";
-import { urlFieldError } from "./security";
+import { normalizeUrl, urlFieldError } from "./security";
 
 /**
  * Shared admin CRUD configuration + payload cleaning/validation for
@@ -120,7 +120,11 @@ export function cleanResourceData(
   for (const [field, options] of Object.entries(config.urlFields)) {
     const value = data[field];
     if (typeof value === "string" && value) {
-      const error = urlFieldError(field, value, options);
+      // Bare domains (example.vercel.app) get https:// added, then
+      // the NORMALISED value is what is validated and stored in DB.
+      const normalized = normalizeUrl(value, options);
+      data[field] = normalized;
+      const error = urlFieldError(field, normalized, options);
       if (error) return { data, error };
     }
   }

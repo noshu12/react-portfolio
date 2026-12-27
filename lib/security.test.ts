@@ -12,6 +12,8 @@ import {
   detectFileType,
   isPlaceholderSecret,
   isSafeUrl,
+  normalizeUrl,
+  safeNormalizedUrl,
   isValidEmail,
 } from "./security";
 
@@ -138,4 +140,28 @@ test("rate limiter: limit, retry-after, window slide, reset", () => {
   assert.equal(hitRateLimit(hitKey, 2, 60_000, t0).allowed, true);
   assert.equal(hitRateLimit(hitKey, 2, 60_000, t0).allowed, false);
   resetRateLimit(hitKey);
+});
+
+test("bare domains get https:// added (admin save + old DB display)", () => {
+  assert.equal(
+    normalizeUrl("preloved-kicks-website.vercel.app"),
+    "https://preloved-kicks-website.vercel.app"
+  );
+  assert.equal(normalizeUrl("github.com/noshu12/repo"), "https://github.com/noshu12/repo");
+  assert.equal(normalizeUrl("www.example.com/page?x=1"), "https://www.example.com/page?x=1");
+  assert.equal(normalizeUrl("//example.com/x"), "https://example.com/x");
+  assert.equal(normalizeUrl("youtube.com/watch?v=abc123"), "https://youtube.com/watch?v=abc123");
+  assert.equal(normalizeUrl("localhost:3000/admin"), "http://localhost:3000/admin");
+  // Already-complete / relative / mailto values pass through unchanged.
+  assert.equal(normalizeUrl("https://example.com"), "https://example.com");
+  assert.equal(normalizeUrl("http://example.com"), "http://example.com");
+  assert.equal(normalizeUrl("/uploads/photo.png", { allowRelative: true }), "/uploads/photo.png");
+  assert.equal(normalizeUrl(""), "");
+  // Bare filename is not a domain; unsafe schemes stay rejected.
+  assert.equal(normalizeUrl("photo.png", { allowRelative: true }), "photo.png");
+  assert.equal(safeNormalizedUrl("javascript:alert(1)"), "");
+  assert.equal(safeNormalizedUrl("data:text/html,x"), "");
+  assert.equal(safeNormalizedUrl("preloved-kicks-website.vercel.app"), "https://preloved-kicks-website.vercel.app");
+  assert.equal(safeNormalizedUrl("/noushad.jpg", { allowRelative: true }), "/noushad.jpg");
+  assert.equal(safeNormalizedUrl("not a url"), "");
 });

@@ -39,14 +39,15 @@ export default function AdminDashboardPage() {
     load();
   }, []);
 
+  const noun = (count: number, singular: string, plural: string) => (count === 1 ? singular : plural);
   const cards: [string, number | string, string][] = counts
     ? [
-        ["Projects", counts.projects, "/admin/projects"],
+        [noun(counts.projects, "Project", "Projects"), counts.projects, "/admin/projects"],
         ["In Selected Work", counts.featured, "/admin/projects"],
-        ["Skill categories", counts.skills, "/admin/skills"],
-        ["Experience entries", counts.experience, "/admin/experience"],
-        ["Certifications", counts.certifications, "/admin/certifications"],
-        ["Unread messages", counts.unread, "/admin/inbox"],
+        [noun(counts.skills, "Skill category", "Skill categories"), counts.skills, "/admin/skills"],
+        [noun(counts.experience, "Experience entry", "Experience entries"), counts.experience, "/admin/experience"],
+        [noun(counts.certifications, "Certification", "Certifications"), counts.certifications, "/admin/certifications"],
+        [noun(counts.unread, "Unread message", "Unread messages"), counts.unread, "/admin/inbox"],
       ]
     : [];
 
@@ -58,7 +59,16 @@ export default function AdminDashboardPage() {
       </p>
 
       {!counts ? (
-        <p className="mt-8 text-neutral-500">Loading…</p>
+        // Skeleton cards in the same grid/size as the real counts, so the
+        // numbers appear in place instead of flashing in and shifting layout.
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Loading counts">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="animate-pulse rounded-3xl bg-white p-6 shadow-sm ring-1 ring-neutral-200">
+              <div className="h-10 w-14 rounded-lg bg-neutral-200" />
+              <div className="mt-2 h-5 w-32 rounded bg-neutral-100" />
+            </div>
+          ))}
+        </div>
       ) : (
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {cards.map(([label, value, href]) => (
@@ -81,7 +91,9 @@ export default function AdminDashboardPage() {
             Open inbox
           </Link>
         </div>
-        {recent.length === 0 ? (
+        {!counts ? (
+          <p className="mt-4 text-neutral-500">Loading…</p>
+        ) : recent.length === 0 ? (
           <p className="mt-4 text-neutral-500">No messages yet. Contact-form submissions land here (and in email, once the Resend key is added).</p>
         ) : (
           <ul className="mt-4 divide-y divide-neutral-100">
@@ -101,7 +113,7 @@ export default function AdminDashboardPage() {
       </div>
 
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href="/admin/projects" className="rounded-full bg-neutral-950 px-6 py-2.5 font-semibold text-white transition hover:opacity-80">
+        <Link href="/admin/projects?new=1" className="rounded-full bg-neutral-950 px-6 py-2.5 font-semibold text-white transition hover:opacity-80">
           + Add a project
         </Link>
         <Link href="/admin/content" className="rounded-full border border-neutral-300 bg-white px-6 py-2.5 font-semibold transition hover:border-neutral-900">

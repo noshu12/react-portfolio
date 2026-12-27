@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { prisma } from "./db";
 import { FALLBACK_SITE_DATA } from "./fallback-data";
-import { isSafeUrl } from "./security";
+import { safeNormalizedUrl } from "./security";
 import type { ProjectData, SiteData } from "./types";
 
 /** Cache tag invalidated by every admin write (see app/api/admin/*). */
@@ -10,14 +10,17 @@ export const SITE_DATA_TAG = "site-data";
 /**
  * Defence in depth: even if an old DB row holds a javascript:/data: link
  * (saved before API validation existed), it never reaches the page.
+ * Bare domains saved without https:// are normalised, not dropped.
  */
 function cleanProject(project: ProjectData): ProjectData {
   return {
     ...project,
-    liveUrl: isSafeUrl(project.liveUrl) ? project.liveUrl : "",
-    codeUrl: isSafeUrl(project.codeUrl) ? project.codeUrl : "",
-    imageUrl: isSafeUrl(project.imageUrl, { allowRelative: true }) ? project.imageUrl : "",
-    videoUrl: isSafeUrl(project.videoUrl, { allowRelative: true }) ? project.videoUrl : "",
+    // Old DB rows saved without https:// (bare domains) are fixed
+    // here for display; unsafe schemes still become "".
+    liveUrl: safeNormalizedUrl(project.liveUrl),
+    codeUrl: safeNormalizedUrl(project.codeUrl),
+    imageUrl: safeNormalizedUrl(project.imageUrl, { allowRelative: true }),
+    videoUrl: safeNormalizedUrl(project.videoUrl, { allowRelative: true }),
   };
 }
 
@@ -35,7 +38,7 @@ async function fetchSiteData(): Promise<SiteData> {
   // Completely empty DB (fresh deploy, seed not run yet): show the real
   // fallback content instead of a blank site.
   if (settingRows.length === 0 && projects.length === 0) {
-    return FALLBACK_SITE_DATA;
+    return cleanFallback();
   }
 
   const settings: Record<string, string> = {};
@@ -46,10 +49,10 @@ async function fetchSiteData(): Promise<SiteData> {
     settings.github = "https://github.com/noshu12";
   }
   for (const key of ["github", "linkedin", "twitter"]) {
-    if (settings[key] && !isSafeUrl(settings[key])) settings[key] = "";
+    if (settings[key]) settings[key] = safeNormalizedUrl(settings[key]);
   }
   for (const key of ["photoUrl", "cvUrl"]) {
-    if (settings[key] && !isSafeUrl(settings[key], { allowRelative: true })) settings[key] = "";
+    if (settings[key]) settings[key] = safeNormalizedUrl(settings[key], { allowRelative: true });
   }
 
   const cleaned = projects.map(cleanProject);
@@ -80,6 +83,15 @@ export async function getSiteData(): Promise<SiteData> {
   } catch (err) {
     // DB down must not 500 the whole site — serve fallback content.
     console.error("getSiteData failed, serving fallback content:", err);
-    return FALLBACK_SITE_DATA;
+    return cleanFallback();
   }
+}
+
+/** Fallback content goes through the same URL cleaning as DB rows. */
+function cleanFallback(): SiteData {
+  return {
+    ...FALLBACK_SITE_DATA,
+    featured: FALLBACK_SITE_DATA.featured.map(cleanProject),
+    archive: FALLBACK_SITE_DATA.archive.map(cleanProject),
+  };
 }

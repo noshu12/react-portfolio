@@ -108,6 +108,63 @@ export function isSafeUrl(value: string, options: SafeUrlOptions = {}): boolean 
   return true;
 }
 
+
+const FILE_EXTENSIONS = new Set([
+  "png", "jpg", "jpeg", "gif", "webp", "svg", "mp4", "webm", "pdf",
+]);
+
+/**
+ * Normalise a link typed in admin before validation/storage/display.
+ * People paste bare domains ("preloved-kicks-website.vercel.app",
+ * "github.com/noshu12/repo", "www.example.com/page") — those get
+ * https:// added automatically instead of being rejected or stored
+ * broken. Site-relative paths (/uploads/..., /noushad.jpg), anchors,
+ * full http/https URLs and mailto: pass through unchanged; anything
+ * with another scheme (javascript:, data:, ...) also passes through
+ * unchanged so isSafeUrl still rejects it. A bare filename such as
+ * "photo.png" is NOT treated as a domain.
+ */
+export function normalizeUrl(value: string, options: SafeUrlOptions = {}): string {
+  const v = value.trim();
+  if (!v) return "";
+  if (/[\s\u0000-\u001f\u007f\\]/.test(v)) return v;
+  if (v.startsWith("/") && !v.startsWith("//")) return v;
+  if (v.startsWith("#")) return v;
+  // Protocol-relative //host/path -> https://host/path
+  const candidate = v.startsWith("//") ? `https:${v}` : v;
+  // Already has a scheme (https:, http:, mailto:, javascript:, ...):
+  // leave exactly as typed; isSafeUrl decides whether it may be used.
+  // "localhost:3000" / "example.com:8080" is host:port, not a scheme.
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(candidate) && !/^[^/:]+:\d+(?:[/?#]|$)/.test(candidate)) {
+    return candidate;
+  }
+
+  // Bare host[/path][?query][#hash], optional :port.
+  const host = candidate.split(/[/?#]/, 1)[0];
+  const hostname = host.split(":", 1)[0].toLowerCase();
+  const port = host.includes(":") ? host.slice(host.indexOf(":") + 1) : "";
+  if (port && !/^\d{1,5}$/.test(port)) return v;
+  if (hostname === "localhost") return `http://${candidate}`;
+  const labels = hostname.split(".");
+  const tld = labels[labels.length - 1];
+  const looksLikeDomain =
+    labels.length >= 2 &&
+    /^[a-z]{2,}$/.test(tld) &&
+    !FILE_EXTENSIONS.has(tld) &&
+    labels.every((l) => /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(l));
+  if (!looksLikeDomain) return v;
+  const normalized = `https://${candidate}`;
+  // Final sanity: must parse and be safe under the caller's options.
+  return isSafeUrl(normalized, options) ? normalized : v;
+}
+
+/** normalizeUrl + safety in one step for display paths: returns the
+ * usable URL, or "" when the stored value is unsafe/unusable. */
+export function safeNormalizedUrl(value: string, options: SafeUrlOptions = {}): string {
+  const normalized = normalizeUrl(value, options);
+  return normalized && isSafeUrl(normalized, options) ? normalized : "";
+}
+
 /** Returns an error message naming the field, or null when the URL is safe. */
 export function urlFieldError(
   field: string,

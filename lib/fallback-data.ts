@@ -128,7 +128,7 @@ export const FALLBACK_SITE_DATA: SiteData = {
       description: "An e-commerce storefront for pre-loved sneakers, with product browsing and checkout flow.",
       category: "Full-Stack",
       techStack: "React, Node.js, MongoDB",
-      liveUrl: "https://preloved-kicks.vercel.app",
+      liveUrl: "https://preloved-kicks-website.vercel.app",
       codeUrl: "",
       imageUrl: "",
       videoUrl: "",
