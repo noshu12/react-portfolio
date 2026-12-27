@@ -101,6 +101,7 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
     }
     let cancelled = false;
     let raf = 0;
+    const loaderEl = loaderRef.current;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const heroIn = async () => {
@@ -142,7 +143,13 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
       else void finishLoad();
     };
     raf = requestAnimationFrame(tick);
-    return () => { cancelled = true; cancelAnimationFrame(raf); document.body.style.overflow = prevOverflow; };
+    return () => {
+      cancelled = true; cancelAnimationFrame(raf); document.body.style.overflow = prevOverflow;
+      void import("gsap").then(({ default: gsap }) => {
+        if (loaderEl) gsap.killTweensOf(loaderEl);
+        gsap.killTweensOf(root.querySelectorAll(".swiss-letter, .swiss-photo, .swiss-hero-meta, .swiss-hero-sub, .swiss-bar"));
+      }).catch(() => {});
+    };
   }, [entryKey]);
 
   const s = data.settings;
@@ -388,7 +395,7 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
       </section>
 
       {/* Work — mosaic boxes, black-fill hover, hover media reveal */}
-      <section id="work" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 pt-11 sm:px-8 sm:pt-20 lg:px-16">
+      <section id="work" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 pt-11 sm:px-8 sm:pt-12 lg:px-16">
         <SecHead
           index="01"
           title={<>Selected<br className="sm:hidden" /> Work</>}
@@ -399,7 +406,7 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
             <Reveal key={p.id} delay={(i % 2) * 80} className={`min-w-0 ${SPANS[i % SPANS.length]}`}>
               <article className="group relative flex h-full flex-col bg-white p-4 transition-colors duration-500 hover:bg-[#111111] hover:text-white focus-within:bg-[#111111] focus-within:text-white sm:p-5">
                 <div className="flex items-start justify-between gap-4">
-                  <span className="text-outline text-[clamp(1.75rem,3vw,2.5rem)] leading-none font-black tracking-[-0.04em] transition-colors duration-300 group-hover:text-[#e30613] group-focus-within:text-[#e30613]" aria-hidden="true">
+                  <span className="text-outline text-[clamp(1.75rem,3vw,2.5rem)] leading-none font-black tracking-[-0.04em] transition-colors duration-300 group-hover:text-[#ff4d57] group-hover:[--outline:#ffffff] group-focus-within:text-[#ff4d57] group-focus-within:[--outline:#ffffff]" aria-hidden="true">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span className="shrink-0 px-2.5 py-1.5 text-[11px] font-extrabold tracking-[0.2em] whitespace-nowrap text-white uppercase" style={{ background: RED }}>
@@ -443,7 +450,7 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
                 <li key={p.id} className="group relative overflow-hidden border-b border-black/15">
                   <span className="absolute inset-0 origin-left scale-x-0 transition-transform duration-500 ease-out group-hover:scale-x-100" style={{ background: RED }} aria-hidden="true" />
                   <div className="relative z-10 grid grid-cols-[44px_minmax(0,1fr)] items-center gap-4 px-2 py-4 transition-colors duration-300 group-hover:text-white sm:grid-cols-[70px_minmax(0,1fr)_auto]">
-                    <span className="font-black transition-colors duration-300 group-hover:text-white" style={{ color: RED }}>
+                    <span className="font-black text-[#e30613] transition-colors duration-300 group-hover:text-white">
                       A{i + 1}
                     </span>
                     <div className="min-w-0">
@@ -641,7 +648,7 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
           </div>
         </div>
         <footer className="border-t border-white/20">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 pt-6 pb-20 text-xs font-bold tracking-[0.16em] uppercase sm:px-8 lg:px-16">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 pt-6 pb-6 text-xs font-bold tracking-[0.16em] uppercase sm:px-8 lg:px-16">
             <span>
               <span className="mr-2.5 inline-block h-3 w-3 align-[-1px]" style={{ background: RED }} aria-hidden="true" />
               © {new Date().getFullYear()} {s.name} — Grid. Type. Proof.

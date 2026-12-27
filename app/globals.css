@@ -9,6 +9,19 @@
 
 html {
   scroll-behavior: smooth;
+  /* Anchor jumps land clear of the fixed design button. */
+  scroll-padding-bottom: 6rem;
+}
+
+/* Safe area for the fixed design button: every design's footer gets
+   enough bottom padding (inside its own background) that footer text
+   is never covered at page end — and no white strip appears below
+   dark footers, because the padding belongs to the footer itself. */
+.design-enter footer {
+  padding-bottom: 5.75rem;
+}
+.design-enter section {
+  scroll-margin-bottom: 6rem;
 }
 
 body {
@@ -170,10 +183,14 @@ body {
  .moving-bar::after{display:none}
 }
 
-/* 7-design preview strip: aligned start, scroll-snap, auto-advance in JS */
-.preview-scroll{scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+/* 7-design preview strip: aligned start, scroll-snap, auto-advance in JS.
+   Mouse: drag to scroll (grab cursor). Touch: native horizontal scroll. */
+.preview-scroll{scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;cursor:grab}
 .preview-scroll::-webkit-scrollbar{display:none}
-.preview-card{scroll-snap-align:start}
+.preview-scroll.preview-dragging{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto}
+.preview-scroll.preview-dragging .preview-card{pointer-events:none}
+.preview-card{scroll-snap-align:start;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+.preview-card *{-webkit-user-drag:none}
 
 /* Audit fixes: no horizontal overflow, fixed design button never covers footer content */
 html,body{overflow-x:clip;max-width:100%}
@@ -184,9 +201,9 @@ details>summary::-webkit-details-marker{display:none}
 @media (max-width:640px){footer{padding-bottom:4.5rem!important}}
 
 /* ===== Project hover picture/animation reveal (all 7 designs) ===== */
-.hover-media-inner{transform:scale(1.02);filter:saturate(.85);transition:transform .8s cubic-bezier(.22,1,.36,1),filter .8s}
+.hover-media-inner{transform:scale(1);filter:saturate(.85);transition:transform .8s cubic-bezier(.22,1,.36,1),filter .8s}
 .group:hover .hover-media-inner,.group:focus-within .hover-media-inner,.group:focus .hover-media-inner,
-.hover-media:hover .hover-media-inner{transform:scale(1.12) rotate(.4deg);filter:saturate(1.25)}
+.hover-media:hover .hover-media-inner{transform:scale(1.05) rotate(.3deg);filter:saturate(1.25)}
 .hover-media-shine{position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%);transform:translateX(-120%);transition:transform .9s cubic-bezier(.22,1,.36,1)}
 .group:hover .hover-media-shine,.group:focus-within .hover-media-shine,.hover-media:hover .hover-media-shine{transform:translateX(120%)}
 .hover-media-badge{opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s cubic-bezier(.22,1,.36,1)}
@@ -391,7 +408,7 @@ details>summary::-webkit-details-marker{display:none}
 .cine .socials a{border:1px solid var(--line);border-radius:999px;padding:12px 22px;font-weight:600;font-size:14px;transition:background .3s,color .3s,border-color .3s}
 .cine .socials a:hover{background:var(--accent);border-color:var(--accent);color:var(--ink-on-accent)}
 .cine .form-note{color:var(--dim);font-size:13px}
-.cine footer.cfoot{margin-top:clamp(80px,10vw,140px);border-top:1px solid var(--line);padding:34px clamp(20px,4vw,56px) 44px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center;font-family:var(--font-jetbrains),monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);position:relative;z-index:1}
+.cine footer.cfoot{margin-top:clamp(80px,10vw,140px);border-top:1px solid var(--line);padding:34px clamp(20px,4vw,56px) 92px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center;font-family:var(--font-jetbrains),monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);position:relative;z-index:1}
 .cine footer.cfoot .f-name{font-family:var(--font-bricolage),sans-serif;font-size:20px;font-weight:800;color:var(--bone);letter-spacing:0;text-transform:none}
 @media(max-width:900px){.cine .contact-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.cine .grain,.cine .marquee-track,.cine h1 .star,.cine .pulse{animation:none}.cine .work-scroll{height:auto!important}.cine .work-stage{position:static;height:auto;overflow:visible}.cine .htrack{flex-direction:column;width:auto}.cine .card{width:auto;max-height:none}.cine .h-progress{display:none}}

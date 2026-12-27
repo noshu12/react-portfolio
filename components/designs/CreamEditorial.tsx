@@ -96,7 +96,7 @@ export default function CreamEditorial({ data }: { data: SiteData; entryKey?: nu
           {s.availability && <span className="lg:hidden">{s.availability}</span>}
         </div>
 
-        <div className="mt-6 flex flex-col gap-8 min-[641px]:grid min-[641px]:grid-cols-[minmax(0,1fr)_230px] min-[641px]:items-center min-[641px]:gap-8 md:grid-cols-[minmax(0,1fr)_280px] lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16">
+        <div className="mt-6 flex flex-col gap-8 min-[641px]:grid min-[641px]:grid-cols-[minmax(0,1fr)_230px] min-[641px]:items-center min-[641px]:gap-8 md:grid-cols-[minmax(0,1fr)_280px] lg:grid-cols-[minmax(0,auto)_350px] lg:justify-center lg:gap-12">
           <div className="min-w-0 max-[641px]:contents">
             <h1 className="leading-[0.86] font-black max-[641px]:order-1 tracking-[-0.045em] uppercase">
               <span className="hero-line">
@@ -257,10 +257,14 @@ export default function CreamEditorial({ data }: { data: SiteData; entryKey?: nu
                   </span>
                 </div>
                 <p className="mt-2 leading-relaxed opacity-75">{p.description}</p>
-                <p className="mt-auto pt-3 font-mono text-xs tracking-wider uppercase opacity-75">
-                  {splitList(p.techStack).join(" · ")}
-                </p>
-                <ProjectLinks project={p} className="pt-3 font-medium" />
+                <div className="mt-auto pt-3">
+                  <p className="font-mono text-xs leading-relaxed tracking-wider uppercase opacity-75">
+                    {splitList(p.techStack).join(" · ")}
+                  </p>
+                  <div className="min-h-7 pt-2">
+                    <ProjectLinks project={p} className="font-medium" />
+                  </div>
+                </div>
               </article>
             </Reveal>
           ))}

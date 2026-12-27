@@ -550,7 +550,7 @@ export default function RetroTerminal({ data }: { data: SiteData; entryKey?: num
       <DesignPreviewStrip dark />
 
       {/* Contact */}
-      <section id="contact" className="relative mx-auto max-w-[1180px] scroll-mt-20 px-4 pb-16 sm:px-6">
+      <section id="contact" className="relative mx-auto max-w-[1180px] scroll-mt-20 px-4 pb-4 sm:px-6">
         <div className="border-t border-dashed pt-10 sm:pt-14" style={{ borderColor: LINE }}>
           <Prompt>./lets_talk <span style={{ color: FAINT }}># connection open</span></Prompt>
           <div className="mt-8 grid gap-12 lg:grid-cols-2">

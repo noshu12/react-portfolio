@@ -72,6 +72,7 @@ export default function JawDropping({ data, entryKey = 0 }: { data: SiteData; en
     }
     root?.classList.add("cine-anim");
     let cancelled = false; let raf = 0;
+    const loaderEl = loaderRef.current;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const heroIn = async () => {
@@ -102,7 +103,15 @@ export default function JawDropping({ data, entryKey = 0 }: { data: SiteData; en
       if (p < 1) raf = requestAnimationFrame(tick); else void finishLoad();
     };
     raf = requestAnimationFrame(tick);
-    return () => { cancelled = true; cancelAnimationFrame(raf); document.body.style.overflow = prevOverflow; };
+    return () => {
+      cancelled = true; cancelAnimationFrame(raf); document.body.style.overflow = prevOverflow;
+      // Kill any in-flight entry tweens so GSAP never writes to nodes
+      // React is unmounting (switching away mid-loader).
+      void import("gsap").then(({ default: gsap }) => {
+        if (loaderEl) gsap.killTweensOf(loaderEl);
+        if (root) gsap.killTweensOf(root.querySelectorAll(".letter, .hero-photo, .hero-meta, .hero-sub, .hero-stats"));
+      }).catch(() => {});
+    };
   }, [entryKey]);
 
   useEffect(() => {
@@ -120,7 +129,7 @@ export default function JawDropping({ data, entryKey = 0 }: { data: SiteData; en
         gsap.to(".about-img", { yPercent: -9, ease: "none", scrollTrigger: { trigger: ".about-photo", start: "top bottom", end: "bottom top", scrub: true } });
         gsap.to(".hero-glow", { yPercent: 40, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
       }, rootRef);
-      if (document.fonts?.ready) void document.fonts.ready.then(() => ScrollTrigger.refresh());
+      if (document.fonts?.ready) void document.fonts.ready.then(() => { if (!cancelled) ScrollTrigger.refresh(); });
     })();
     return () => { cancelled = true; ctx?.revert(); };
   }, []);

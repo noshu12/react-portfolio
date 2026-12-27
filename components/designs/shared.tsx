@@ -413,11 +413,32 @@ export function ContactForm({
 }) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState("");
+  // Typed draft survives design switches (each design remounts its own
+  // form): fields are controlled and mirrored to sessionStorage, so
+  // switching designs — or a reload in the same tab — never loses text.
+  const [fields, setFields] = useState({ name: "", email: "", subject: "", body: "" });
+  const setField = (key: keyof typeof fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const next = { ...fields, [key]: e.target.value };
+    setFields(next);
+    try { sessionStorage.setItem("portfolio-contact-draft", JSON.stringify(next)); } catch { /* private mode */ }
+  };
   // Anti-spam: mount time sent with the payload; the API silently
   // accepts (and drops) submissions that arrive implausibly fast.
   const startedAtRef = useRef(0);
   useEffect(() => {
     startedAtRef.current = Date.now();
+    try {
+      const saved = sessionStorage.getItem("portfolio-contact-draft");
+      if (saved) {
+        const parsed = JSON.parse(saved) as Partial<typeof fields>;
+        setFields({
+          name: parsed.name ?? "",
+          email: parsed.email ?? "",
+          subject: parsed.subject ?? "",
+          body: parsed.body ?? "",
+        });
+      }
+    } catch { /* private mode / bad JSON: start empty */ }
   }, []);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -442,6 +463,8 @@ export function ContactForm({
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || "Something went wrong. Please try again.");
       setState("sent");
+      setFields({ name: "", email: "", subject: "", body: "" });
+      try { sessionStorage.removeItem("portfolio-contact-draft"); } catch { /* private mode */ }
       form.reset();
     } catch (err) {
       setState("error");
@@ -471,20 +494,20 @@ export function ContactForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="cf-name" className={labelClass}>Your name</label>
-          <input id="cf-name" name="name" required className={inputClass} placeholder="Full name" autoComplete="name" />
+          <input id="cf-name" name="name" required className={inputClass} placeholder="Full name" autoComplete="name" value={fields.name} onChange={setField("name")} />
         </div>
         <div>
           <label htmlFor="cf-email" className={labelClass}>Your email</label>
-          <input id="cf-email" name="email" type="email" required className={inputClass} placeholder="you@example.com" autoComplete="email" />
+          <input id="cf-email" name="email" type="email" required className={inputClass} placeholder="you@example.com" autoComplete="email" value={fields.email} onChange={setField("email")} />
         </div>
       </div>
       <div>
         <label htmlFor="cf-subject" className={labelClass}>Subject</label>
-        <input id="cf-subject" name="subject" className={inputClass} placeholder="What is this about?" />
+        <input id="cf-subject" name="subject" className={inputClass} placeholder="What is this about?" value={fields.subject} onChange={setField("subject")} />
       </div>
       <div>
         <label htmlFor="cf-body" className={labelClass}>Message</label>
-        <textarea id="cf-body" name="body" required rows={5} className={inputClass} placeholder="Write your message…" />
+        <textarea id="cf-body" name="body" required rows={5} className={inputClass} placeholder="Write your message…" value={fields.body} onChange={setField("body")} />
       </div>
       {state === "error" && <p className="text-sm font-medium text-red-600">{error}</p>}
       <div>
@@ -545,46 +568,176 @@ const DESIGN_PREVIEWS = [
  * Bottom section: previews of all 7 designs in a horizontal strip.
  * Starts aligned (first card fully visible), auto-advances one card at
  * a time with scroll-snap so a card is never left permanently cut,
- * pauses on hover / focus / touch, and loops back to the start.
+ * pauses while dragging / touching / focused, resumes after release, and loops back to the start. Mouse drag and native touch scroll both move it; a drag past a small threshold does not trigger the card click.
  * Clicking a card switches the whole site to that design
  * (DesignSwitcher listens for the event).
  */
 export function DesignPreviewStrip({ dark = false }: { dark?: boolean }) {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const pausedRef = useRef(false);
+  // Auto-advance pauses while ANY of these hold: pointer hovering the
+  // strip itself, keyboard focus inside it, or a recent drag/touch.
+  // The drag pause is a timestamp, never a boolean that can stick:
+  // releasing the pointer outside the strip used to leave the old
+  // boolean set forever and auto-scroll never resumed.
+  const hoverRef = useRef(false);
+  const focusRef = useRef(false);
+  const pausedUntilRef = useRef(0);
+  const lastAdvanceRef = useRef(0);
+  const dragRef = useRef<{ pointerId: number; startX: number; startScroll: number; moved: boolean; lastX: number; lastT: number; velocity: number } | null>(null);
+  const suppressClickRef = useRef(false);
+  const inertiaRef = useRef<number | null>(null);
+  const [dragging, setDragging] = useState(false);
   useEffect(() => {
-    const el = scrollRef.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    lastAdvanceRef.current = Date.now();
     const timer = setInterval(() => {
-      if (pausedRef.current || document.hidden) return;
+      const el = scrollRef.current;
+      if (!el || document.hidden) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const now = Date.now();
+      if (hoverRef.current || focusRef.current || now < pausedUntilRef.current) return;
+      if (now - lastAdvanceRef.current < 3200) return;
+      lastAdvanceRef.current = now;
       const card = el.querySelector<HTMLElement>("[data-preview-card]");
       const step = card ? card.offsetWidth + 20 : 300;
       const max = el.scrollWidth - el.clientWidth;
       if (el.scrollLeft >= max - 8) el.scrollTo({ left: 0, behavior: "smooth" });
       else el.scrollBy({ left: step, behavior: "smooth" });
-    }, 3200);
+    }, 400);
     return () => clearInterval(timer);
   }, []);
-  const pause = (v: boolean) => () => { pausedRef.current = v; };
+  useEffect(() => () => {
+    if (inertiaRef.current) cancelAnimationFrame(inertiaRef.current);
+  }, []);
+  const pauseNow = () => {
+    // Safety cap: even if the release is somehow never seen, the
+    // strip recovers on its own instead of pausing forever.
+    pausedUntilRef.current = Date.now() + 15000;
+  };
+  const resumeSoon = (delay = 3500) => {
+    const until = Date.now() + delay;
+    pausedUntilRef.current = until;
+    // Advance as soon as the pause ends, not up to one full
+    // auto-advance interval later.
+    lastAdvanceRef.current = until - 3200;
+  };
+  const resumeQuickly = () => {
+    // Hover/focus ended: move again shortly, not a full interval later.
+    lastAdvanceRef.current = Math.min(lastAdvanceRef.current, Date.now() - 2400);
+  };
+  const stopInertia = () => {
+    if (inertiaRef.current) cancelAnimationFrame(inertiaRef.current);
+    inertiaRef.current = null;
+  };
+  const startInertia = (velocity: number) => {
+    const el = scrollRef.current;
+    if (!el || Math.abs(velocity) < 0.05 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let v = Math.max(-2.5, Math.min(2.5, velocity));
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(32, now - last);
+      last = now;
+      el.scrollLeft -= v * dt;
+      v *= Math.pow(0.94, dt / 16.7);
+      if (Math.abs(v) > 0.02) inertiaRef.current = requestAnimationFrame(tick);
+      else inertiaRef.current = null;
+    };
+    inertiaRef.current = requestAnimationFrame(tick);
+  };
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    pauseNow();
+    stopInertia();
+    if (e.pointerType === "touch") return; // native touch scroll handles it
+    const el = scrollRef.current;
+    if (!el || e.button !== 0) return;
+    dragRef.current = { pointerId: e.pointerId, startX: e.clientX, startScroll: el.scrollLeft, moved: false, lastX: e.clientX, lastT: performance.now(), velocity: 0 };
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    const el = scrollRef.current;
+    if (!drag || !el || e.pointerId !== drag.pointerId) return;
+    const dx = e.clientX - drag.startX;
+    if (!drag.moved && Math.abs(dx) > 6) {
+      drag.moved = true;
+      setDragging(true);
+      try { el.setPointerCapture(e.pointerId); } catch { /* noop */ }
+    }
+    if (!drag.moved) return;
+    e.preventDefault();
+    const now = performance.now();
+    const dt = Math.max(1, now - drag.lastT);
+    drag.velocity = (e.clientX - drag.lastX) / dt;
+    drag.lastX = e.clientX;
+    drag.lastT = now;
+    el.scrollLeft = drag.startScroll - dx;
+  };
+  const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "touch") { resumeSoon(3500); return; }
+    const drag = dragRef.current;
+    if (drag && e.pointerId === drag.pointerId) {
+      if (drag.moved) {
+        suppressClickRef.current = true;
+        setTimeout(() => { suppressClickRef.current = false; }, 80);
+        startInertia(drag.velocity);
+      }
+      dragRef.current = null;
+      setDragging(false);
+    }
+    resumeSoon(3500);
+  };
+  // A press that starts on the strip can end anywhere (released
+  // outside, window blurred); listen globally so the pause always
+  // gets its resume scheduled.
+  useEffect(() => {
+    const onWindowPointerEnd = () => {
+      if (pausedUntilRef.current > Date.now() + 3500) resumeSoon(3500);
+      if (dragRef.current) { dragRef.current = null; setDragging(false); }
+    };
+    window.addEventListener("pointerup", onWindowPointerEnd);
+    window.addEventListener("pointercancel", onWindowPointerEnd);
+    window.addEventListener("blur", onWindowPointerEnd);
+    return () => {
+      window.removeEventListener("pointerup", onWindowPointerEnd);
+      window.removeEventListener("pointercancel", onWindowPointerEnd);
+      window.removeEventListener("blur", onWindowPointerEnd);
+    };
+  }, []);
   return (
-    <section aria-label="All seven designs" className="overflow-hidden py-10 sm:py-14">
+    <section
+      aria-label="All seven designs"
+      className="overflow-hidden py-10 sm:py-14"
+    >
       <div className="mx-auto mb-6 flex max-w-7xl flex-wrap items-end justify-between gap-3 px-5 sm:px-8">
         <h2 className="text-[28px] font-black tracking-tight uppercase sm:text-5xl">
           7 designs, one site
         </h2>
-        <p className={`font-mono text-xs tracking-[0.25em] uppercase ${dark ? "text-white/70" : "opacity-70"}`}>
-          Tap a preview to switch →
+        <p className={`font-mono text-xs tracking-[0.25em] uppercase sm:mr-36 ${dark ? "text-white/70" : "opacity-70"}`}>
+          Drag or tap a preview to switch →
         </p>
       </div>
       <div
         ref={scrollRef}
-        className="preview-scroll overflow-x-auto"
-        onMouseEnter={pause(true)}
-        onMouseLeave={pause(false)}
-        onFocus={pause(true)}
-        onBlur={pause(false)}
-        onTouchStart={pause(true)}
-        onTouchEnd={pause(false)}
+        data-preview-scroll
+        className={`preview-scroll overflow-x-auto ${dragging ? "preview-dragging" : ""}`}
+        onPointerEnter={(e) => { if (e.pointerType === "mouse") hoverRef.current = true; }}
+        onPointerLeave={(e) => {
+          if (e.pointerType !== "mouse") return;
+          hoverRef.current = false;
+          resumeQuickly();
+        }}
+        onFocus={(e) => { focusRef.current = (e.target as HTMLElement).matches(":focus-visible"); }}
+        onBlur={(e) => {
+          if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+          focusRef.current = false;
+          resumeQuickly();
+        }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onClickCapture={(e) => {
+          if (suppressClickRef.current) { e.preventDefault(); e.stopPropagation(); }
+        }}
+        onDragStart={(e) => e.preventDefault()}
       >
         <div className="flex w-max gap-5 px-5 sm:px-8">
           {DESIGN_PREVIEWS.map((d, index) => (

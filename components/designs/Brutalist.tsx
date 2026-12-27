@@ -504,7 +504,7 @@ export default function Brutalist({ data }: { data: SiteData; entryKey?: number 
               </p>
               <a
                 href={`mailto:${s.email}`}
-                className="mt-8 inline-block max-w-full text-[clamp(1rem,3.4vw,2.25rem)] leading-tight font-black whitespace-nowrap uppercase underline decoration-4 underline-offset-8 transition-colors hover:bg-white hover:text-black focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-white"
+                className="mt-8 block max-w-full text-[clamp(1rem,2.6vw,1.9rem)] leading-tight font-black break-all uppercase underline decoration-4 underline-offset-8 transition-colors hover:bg-white hover:text-black focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-white"
               >
                 {s.email}
               </a>
@@ -548,7 +548,7 @@ export default function Brutalist({ data }: { data: SiteData; entryKey?: number 
           </div>
         </div>
         <footer className="border-t-[3px] border-white">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-8 gap-y-3 px-5 pt-6 pb-20 font-mono text-xs font-bold tracking-[0.14em] uppercase sm:px-8 lg:px-14">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-8 gap-y-3 px-5 pt-6 pb-6 font-mono text-xs font-bold tracking-[0.14em] uppercase sm:px-8 lg:px-14">
             <span>© {new Date().getFullYear()} {s.name} ■ Black. White. Done.</span>
             <span className="hidden md:inline">{s.availability}</span>
             <a href="#top" className="py-2 underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-white">

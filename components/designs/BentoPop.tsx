@@ -267,10 +267,14 @@ export default function BentoPop({ data }: { data: SiteData; entryKey?: number }
                   </span>
                   <h3 className="mt-3 text-[22px] leading-tight sm:text-2xl font-black tracking-tight"><ProjectTitleLink project={p} /></h3>
                   <p className="mt-2 text-sm leading-relaxed font-medium opacity-80">{p.description}</p>
-                  <p className="mt-auto pt-3 font-mono text-[11px] font-bold tracking-wider uppercase opacity-75">
-                    {splitList(p.techStack).join(" · ")}
-                  </p>
-                  <ProjectLinks project={p} className="pt-3 font-black" />
+                  <div className="mt-auto pt-3">
+                    <p className="font-mono text-[11px] leading-relaxed font-bold tracking-wider uppercase opacity-75">
+                      {splitList(p.techStack).join(" · ")}
+                    </p>
+                    <div className="min-h-7 pt-2">
+                      <ProjectLinks project={p} className="font-black" />
+                    </div>
+                  </div>
                 </div>
               </article>
             </Reveal>
@@ -409,7 +413,7 @@ export default function BentoPop({ data }: { data: SiteData; entryKey?: number }
       <DesignPreviewStrip />
 
       {/* Contact */}
-      <section id="contact" className="mx-auto max-w-7xl scroll-mt-10 px-5 pb-11 sm:px-8 sm:pb-16">
+      <section id="contact" className="mx-auto max-w-7xl scroll-mt-10 px-5 pb-2 sm:px-8">
         <Reveal>
           <div className={`${TILE} grid gap-10 p-7 sm:p-12 lg:grid-cols-2`} style={{ background: "#ffc900" }}>
             <div className="min-w-0">

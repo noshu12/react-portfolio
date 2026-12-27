@@ -472,7 +472,7 @@ export default function PaperCollage({ data }: { data: SiteData; entryKey?: numb
       <DesignPreviewStrip />
 
       {/* Contact */}
-      <section id="contact" className="mx-auto max-w-[1180px] scroll-mt-20 px-5 pt-11 pb-12 sm:px-8 sm:pt-16">
+      <section id="contact" className="mx-auto max-w-[1180px] scroll-mt-20 px-5 pt-11 pb-2 sm:px-8 sm:pt-16">
         <Reveal>
           <Kicker>( 05 ) — <em className="not-italic" style={{ color: MUSTARD }}>Contact</em></Kicker>
         </Reveal>
