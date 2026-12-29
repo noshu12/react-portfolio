@@ -1,9 +1,9 @@
 // Portfolio database schema.
 //
-// Local development uses SQLite (zero setup, works perfectly offline).
-// For deployment, switch `provider` to "postgresql" and point DATABASE_URL
-// at a free Supabase/Neon Postgres database — the models below are fully
-// portable (no SQLite-only types). Step-by-step instructions are in README.md.
+// Provider is auto-switched by scripts/prepare-schema.mjs from
+// DATABASE_URL: "file:./dev.db" -> sqlite (local), "postgresql://..."
+// -> postgresql + directUrl (Supabase/Neon production). Do not edit the
+// datasource block by hand. Models are fully portable. See README.md.
 
 generator client {
   provider = "prisma-client-js"
@@ -26,6 +26,7 @@ model Project {
   codeUrl     String   @default("")
   imageUrl    String   @default("")
   videoUrl    String   @default("") // uploaded file (/uploads/...) or YouTube/Vimeo embed URL
+  diagramType String   @default("auto") // auto | escrow | satellite | chain | pipeline | weather | scd | generic
   featured    Boolean  @default(false) // featured = Selected Work, otherwise More Builds archive
   sortOrder   Int      @default(0)
   createdAt   DateTime @default(now())

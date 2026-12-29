@@ -20,6 +20,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router = useRouter();
   const [unread, setUnread] = useState(0);
   const [authed, setAuthed] = useState(false);
+  const [adminName, setAdminName] = useState("Portfolio");
   const isLogin = pathname === "/admin/login";
 
   useEffect(() => {
@@ -32,6 +33,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           return;
         }
         setAuthed(true);
+        const settings = await fetch("/api/admin/settings").then((r) => r.json()).catch(() => ({}));
+        if (settings?.name) setAdminName(settings.name);
         const rows = await fetch("/api/admin/messages").then((r) => r.json()).catch(() => []);
         if (Array.isArray(rows)) setUnread(rows.filter((m: { isRead: boolean }) => !m.isRead).length);
       })
@@ -53,11 +56,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div className="min-h-screen bg-neutral-100 text-neutral-900 lg:flex">
+    <div className="min-h-screen w-full min-w-0 overflow-x-clip bg-neutral-100 text-neutral-900 lg:flex">
       <aside className="bg-neutral-950 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col">
         <div className="flex items-center justify-between px-5 py-5">
           <div>
-            <p className="font-black tracking-tight">NOUSHAD ALAM</p>
+            <p className="font-black tracking-tight uppercase">{adminName}</p>
             <p className="font-mono text-[11px] tracking-[0.25em] text-white/50 uppercase">Admin panel</p>
           </div>
           <button
@@ -100,7 +103,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </button>
         </div>
       </aside>
-      <main className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8">{children}</main>
+      {/* flex-1 + min-w-0: main takes only the space left beside the
+          sidebar. w-full here made main 100% wide PLUS the 256px sidebar,
+          pushing "+ Add new" and the cards off the right edge. */}
+      <main className="mx-auto w-full max-w-5xl min-w-0 flex-1 px-5 py-8 sm:px-8">{children}</main>
     </div>
   );
 }

@@ -2,8 +2,9 @@
 
 import { useMemo, useState } from "react";
 import type { SiteData } from "@/lib/types";
+import { getFields, nameParts, numberWord, marqueeWords, settingText } from "@/lib/site-dynamic";
 import { splitLines, splitList } from "@/lib/types";
-import { ContactForm, CvButton, DesignPreviewStrip, FIELD_INFO, HoverMedia, MobileNav, PortraitImage, ProjectLinks, ProjectTitleLink, Reveal, SocialLinks, StatsRow } from "./shared";
+import { ContactForm, CvButton, DesignPreviewStrip, HoverMedia, MobileNav, PortraitImage, ProjectLinks, ProjectTitleLink, Reveal, SocialLinks, StatsRow } from "./shared";
 
 /* Preview palette: paper / ink / red / cobalt / mustard / green */
 const INK = "#171512";
@@ -54,6 +55,7 @@ function Kicker({ children, rotate = "-rotate-[1.6deg]" }: { children: React.Rea
 
 export default function PaperCollage({ data }: { data: SiteData; entryKey?: number }) {
   const s = data.settings;
+  const fields = getFields(data);
   const [filter, setFilter] = useState("all");
   const [tilt, setTilt] = useState<{ x: number; y: number } | null>(null);
   const categories = useMemo(
@@ -61,7 +63,8 @@ export default function PaperCollage({ data }: { data: SiteData; entryKey?: numb
     [data.featured]
   );
   const shown = filter === "all" ? data.featured : data.featured.filter((p) => p.category === filter);
-  const marquee = ["Blockchain", "Full-Stack", "Data Engineering", "Smart Contracts", "Web Products", "Data Pipelines", "Systems, not screens", "Open to work"];
+  const marquee = marqueeWords(data);
+  const nm = nameParts(data);
 
   return (
     <main
@@ -78,7 +81,7 @@ export default function PaperCollage({ data }: { data: SiteData; entryKey?: numb
       <header className="sticky top-0 z-50 border-b-2 backdrop-blur-md" style={{ borderColor: INK, background: "rgba(239,231,214,0.92)" }}>
         <div className="mx-auto flex max-w-[1180px] items-center gap-3 px-5 py-3 sm:px-8">
           <a href="#top" className="-rotate-2 px-3.5 py-1.5 font-grotesk text-xl font-black tracking-wide uppercase" style={{ background: INK, color: PAPER2 }}>
-            NA<span style={{ color: MUSTARD }}>.</span>
+            {nm.initials}<span style={{ color: MUSTARD }}>.</span>
           </a>
           <nav className="ml-auto hidden items-center gap-1 md:flex" aria-label="Sections">
             {NAV.map(([label, href], i) => (
@@ -124,22 +127,22 @@ export default function PaperCollage({ data }: { data: SiteData; entryKey?: numb
               {s.availability} · Portfolio {new Date().getFullYear()}
             </span>
             <h1 className="mt-6 font-grotesk max-[641px]:order-2 leading-[0.9] font-black tracking-tight uppercase">
-              <span className="hero-line"><span className="text-[clamp(2.5rem,10vw,9.25rem)]">Noushad</span></span>
+              <span className="hero-line"><span className="text-[clamp(2.5rem,10vw,9.25rem)]">{nm.first}</span></span>
               <span className="hero-line d1">
                 <span className="text-[clamp(2.5rem,10vw,9.25rem)]">
-                  <span style={{ color: "transparent", WebkitTextStroke: `3px ${INK}` }}>Alam</span>
+                  <span style={{ color: "transparent", WebkitTextStroke: `3px ${INK}` }}>{nm.rest}</span>
                   <span style={{ color: RED }}>.</span>
                 </span>
               </span>
             </h1>
             <div className="fade-up d2 mt-7 flex flex-wrap gap-2.5 max-[641px]:order-4" aria-label="Fields">
-              {FIELD_INFO.map((f, i) => (
+              {fields.map((f, i) => (
                 <span
                   key={f.name}
-                  className={`px-4 py-2 font-grotesk text-[clamp(0.95rem,2.2vw,1.4rem)] font-black tracking-wide text-white uppercase shadow-[4px_4px_0_#171512] transition duration-300 hover:-translate-y-1 hover:rotate-0 ${["-rotate-2", "rotate-[1.4deg]", "-rotate-1"][i]}`}
-                  style={{ background: [RED, COBALT, INK][i] }}
+                  className={`px-4 py-2 font-grotesk text-[clamp(0.95rem,2.2vw,1.4rem)] font-black tracking-wide text-white uppercase shadow-[4px_4px_0_#171512] transition duration-300 hover:-translate-y-1 hover:rotate-0 ${["-rotate-2", "rotate-[1.4deg]", "-rotate-1"][i % 3]}`}
+                  style={{ background: [RED, COBALT, INK][i % 3] }}
                 >
-                  {i === 2 ? <>Data <span style={{ color: MUSTARD }}>Engineering</span></> : f.name}
+                  {f.name}
                 </span>
               ))}
             </div>
@@ -196,7 +199,7 @@ export default function PaperCollage({ data }: { data: SiteData; entryKey?: numb
 
         {/* Stats torn band */}
         <section aria-label="Proof in numbers" className="relative mt-10 -rotate-[0.6deg] scale-[1.01] sm:mt-14" style={{ background: INK, color: PAPER2 }}>
-          <StatsRow
+          <StatsRow data={data}
             className="px-2 py-6 sm:py-8 [&>div:nth-child(1)>p:first-child]:text-[#e8a812] [&>div:nth-child(2)>p:first-child]:text-[#ff7a5c] [&>div:nth-child(3)>p:first-child]:text-[#7db4ff] [&>div:nth-child(4)>p:first-child]:text-[#6fe3a5]"
             itemClassName="border-r border-dashed border-[rgba(247,241,227,0.35)] px-3 py-1.5 text-center max-md:[&:nth-child(2)]:border-r-0 md:last:border-r-0"
             numberClassName="font-grotesk text-[clamp(1.75rem,6vw,4.25rem)] leading-none font-black"
@@ -222,13 +225,13 @@ export default function PaperCollage({ data }: { data: SiteData; entryKey?: numb
         <Reveal>
           <Kicker>( 01 ) — <em className="not-italic" style={{ color: MUSTARD }}>What I do</em></Kicker>
           <h2 className="mt-5 font-grotesk text-[clamp(2rem,6.4vw,4.75rem)] leading-[0.95] font-black uppercase">
-            Three fields,<br />
+            {numberWord(fields.length)} fields,<br />
             <span style={{ color: RED }}>one</span>{" "}
             <span style={{ color: "transparent", WebkitTextStroke: `2.2px ${INK}` }}>builder</span>
           </h2>
         </Reveal>
         <div className="mt-8 grid gap-6 md:grid-cols-3">
-          {FIELD_INFO.map((f, i) => (
+          {fields.map((f, i) => (
             <Reveal key={f.name} delay={i * 90} className="h-full">
               <article
                 className={`relative flex h-full flex-col px-6 pt-8 pb-6 transition duration-500 hover:-translate-y-2 hover:rotate-0 ${["-rotate-[1.6deg]", "rotate-[1.2deg]", "-rotate-[0.8deg]"][i]}`}
@@ -255,7 +258,7 @@ export default function PaperCollage({ data }: { data: SiteData; entryKey?: numb
       {/* Work */}
       <section id="work" className="mx-auto max-w-[1180px] scroll-mt-20 px-5 pt-11 sm:px-8 sm:pt-16">
         <Reveal>
-          <Kicker rotate="rotate-[1.2deg]">( 02 ) — <em className="not-italic" style={{ color: MUSTARD }}>Selected work</em></Kicker>
+          <Kicker rotate="rotate-[1.2deg]">( 02 ) — <em className="not-italic" style={{ color: MUSTARD }}>{settingText(data, "headingWork", "Selected Work")}</em></Kicker>
           <h2 className="mt-5 font-grotesk text-[clamp(2rem,6.4vw,4.75rem)] leading-[0.95] font-black uppercase">
             Proof,<br />
             <span style={{ color: RED }}>not</span>{" "}
@@ -322,7 +325,7 @@ export default function PaperCollage({ data }: { data: SiteData; entryKey?: numb
                         </li>
                       ))}
                     </ul>
-                    <ProjectLinks project={p} className="pt-3 font-black" />
+                    <ProjectLinks project={p} github={s.github} className="pt-3 font-black" />
                   </div>
                 </article>
               </Reveal>
@@ -345,7 +348,7 @@ export default function PaperCollage({ data }: { data: SiteData; entryKey?: numb
                   <li key={p.id} className="relative leading-relaxed">
                     <span className="font-black"><span style={{ color: RED }}>✂</span> <ProjectTitleLink project={p} /></span>
                     <span className="opacity-85"> — {p.description}</span>
-                    <ProjectLinks project={p} className="mt-1 text-sm font-black" />
+                    <ProjectLinks project={p} github={s.github} className="mt-1 text-sm font-black" />
                   </li>
                 ))}
               </ul>
@@ -469,7 +472,7 @@ export default function PaperCollage({ data }: { data: SiteData; entryKey?: numb
         </div>
       </section>
 
-      <DesignPreviewStrip />
+      <DesignPreviewStrip data={data} />
 
       {/* Contact */}
       <section id="contact" className="mx-auto max-w-[1180px] scroll-mt-20 px-5 pt-11 pb-2 sm:px-8 sm:pt-16">
@@ -498,7 +501,7 @@ export default function PaperCollage({ data }: { data: SiteData; entryKey?: numb
           />
         </div>
         <footer className="flex flex-wrap items-center justify-between gap-3 py-8 font-mono text-xs font-bold tracking-[0.2em] uppercase opacity-70">
-          <span>© {new Date().getFullYear()} {s.name} — Systems, not screens</span>
+          <span>© {new Date().getFullYear()} {s.name} — {settingText(data, "footerText", "Systems, not screens")}</span>
           <a href="#top" className="transition hover:opacity-60">Back to top ↑</a>
         </footer>
       </section>

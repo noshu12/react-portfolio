@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import type { SiteData } from "@/lib/types";
+import { getFields, nameParts, numberWord, type FieldInfo, roleWords, settingText } from "@/lib/site-dynamic";
 import { splitLines, splitList } from "@/lib/types";
 import {
   ContactForm,
   CvButton,
   DesignPreviewStrip,
-  FIELD_INFO,
   HoverMedia,
   MobileNav,
   PortraitImage,
@@ -26,11 +26,7 @@ const TILE =
 const FIELD_TILES = ["#5ec2ff", "#ff6b4a", "#35d99a"];
 const CHIP_COLORS = ["#ffc900", "#35d99a", "#ff9ec6", "#5ec2ff", "#ffd6a5", "#b8a9ff"];
 
-const ROLES = [
-  { text: "Blockchain Developer", bg: "#5ec2ff", color: INK },
-  { text: "Full-Stack Developer", bg: "#ff6b4a", color: INK },
-  { text: "Data Engineer", bg: "#35d99a", color: INK },
-];
+const ROLE_BGS = ["#5ec2ff", "#ff6b4a", "#35d99a", "#ffc900"];
 
 const NAV: [string, string][] = [
   ["Fields", "#fields"],
@@ -40,8 +36,8 @@ const NAV: [string, string][] = [
   ["Contact", "#contact"],
 ];
 
-function categoryColor(category: string): string {
-  const i = FIELD_INFO.findIndex((f) => f.name === category);
+function categoryColor(category: string, fields: FieldInfo[]): string {
+  const i = fields.findIndex((f) => f.name === category);
   return FIELD_TILES[i] ?? "#ffc900";
 }
 
@@ -71,15 +67,18 @@ function SectionHead({ no, title, highlightWord, highlight, sub }: { no: string;
 
 export default function BentoPop({ data }: { data: SiteData; entryKey?: number }) {
   const s = data.settings;
+  const fields = getFields(data);
+  const roles = roleWords(data);
   const [role, setRole] = useState(0);
+  const rolesLength = roles.length;
   useEffect(() => {
-    const t = setInterval(() => setRole((r) => (r + 1) % ROLES.length), 2400);
+    const t = setInterval(() => setRole((r) => (r + 1) % rolesLength), 2400);
     return () => clearInterval(t);
-  }, []);
+  }, [rolesLength]);
 
-  const nameParts = (s.name ?? "").trim().split(/\s+/).filter(Boolean);
-  const firstName = nameParts[0] ?? "";
-  const lastName = nameParts.slice(1).join(" ");
+  const nm = nameParts(data);
+  const firstName = nm.first;
+  const lastName = nm.rest;
 
   return (
     <main
@@ -95,7 +94,7 @@ export default function BentoPop({ data }: { data: SiteData; entryKey?: number }
           href="#top"
           className="rounded-full border-[2.5px] border-[#16130e] bg-[#ffc900] px-4 py-1.5 font-black tracking-tight shadow-[4px_4px_0_#16130e] transition hover:-translate-y-0.5"
         >
-          NA<span className="text-[#ff6b4a]">.</span>
+          {nm.initials}<span className="text-[#ff6b4a]">.</span>
         </a>
         <nav className="hidden gap-1.5 font-semibold md:flex xl:gap-2.5" aria-label="Primary">
           {NAV.map(([label, href]) => (
@@ -153,10 +152,10 @@ export default function BentoPop({ data }: { data: SiteData; entryKey?: number }
                 <span
                   key={role}
                   className="word-swap inline-block rounded-[10px] border-2 border-[#16130e] px-3.5 py-0.5 shadow-[3px_3px_0_#16130e]"
-                  style={{ background: ROLES[role].bg, color: ROLES[role].color }}
+                  style={{ background: ROLE_BGS[role % ROLE_BGS.length], color: INK }}
                   aria-live="polite"
                 >
-                  {ROLES[role].text}
+                  {roles[role % roles.length]}
                 </span>
               </p>
               <p className="fade-up d2 mt-4 max-w-lg text-lg leading-relaxed font-medium opacity-85">{s.heroIntro}</p>
@@ -192,7 +191,7 @@ export default function BentoPop({ data }: { data: SiteData; entryKey?: number }
             </span>
           </div>
 
-          <StatsRow
+          <StatsRow data={data}
             className="gap-5 min-[641px]:col-span-12"
             itemClassName="pop-in [animation-fill-mode:backwards] rounded-3xl border-[2.5px] border-[#16130e] p-4 shadow-[5px_5px_0_#16130e] transition duration-300 hover:-translate-y-1 hover:-rotate-1 hover:shadow-[8px_8px_0_#16130e] sm:p-6 sm:shadow-[7px_7px_0_#16130e] [&:nth-child(1)]:bg-[#5ec2ff] [&:nth-child(1)]:[animation-delay:0.24s] [&:nth-child(2)]:bg-[#ffc900] [&:nth-child(2)]:[animation-delay:0.32s] [&:nth-child(3)]:bg-[#35d99a] [&:nth-child(3)]:[animation-delay:0.4s] [&:nth-child(4)]:bg-[#ff9ec6] [&:nth-child(4)]:[animation-delay:0.48s]"
             numberClassName="text-[28px] font-black tracking-tight sm:text-5xl"
@@ -208,7 +207,7 @@ export default function BentoPop({ data }: { data: SiteData; entryKey?: number }
           <div className="animate-marquee flex w-max gap-10 text-base font-black tracking-wide whitespace-nowrap uppercase hover:[animation-play-state:paused]">
             {[0, 1].map((n) => (
               <span key={n} className="flex gap-10">
-                {["Solidity", "Next.js", "Foundry", "Python", "Snowflake", "Chainlink", "Node.js", "Airflow", "React", "PostgreSQL"].map((t) => (
+                {Array.from(new Set(data.skillCategories.flatMap((c) => splitList(c.skills)))).slice(0, 10).map((t) => (
                   <span key={t}>
                     {t} <span className="text-[#ffc900]">★</span>
                   </span>
@@ -221,9 +220,9 @@ export default function BentoPop({ data }: { data: SiteData; entryKey?: number }
 
       {/* Fields */}
       <section id="fields" className="mx-auto max-w-7xl scroll-mt-10 px-5 py-11 sm:px-8 sm:py-16">
-        <SectionHead no="01" title="Three fields," highlightWord="one builder" highlight="#ff9ec6" sub="Most developers pick one lane. My work sits where these three meet." />
+        <SectionHead no="01" title={`${numberWord(fields.length)} fields,`} highlightWord="one builder" highlight="#ff9ec6" sub="Most developers pick one lane. My work sits where these meet." />
         <div className="mt-8 grid gap-5 md:grid-cols-3">
-          {FIELD_INFO.map((f, i) => (
+          {fields.map((f, i) => (
             <Reveal key={f.name} delay={i * 90} className="h-full">
               <article className={`${TILE} h-full p-6`} style={{ background: FIELD_TILES[i], color: INK }}>
                 <p className="font-mono text-4xl font-black opacity-60">0{i + 1}</p>
@@ -256,12 +255,12 @@ export default function BentoPop({ data }: { data: SiteData; entryKey?: number }
             <Reveal key={p.id} delay={(i % 3) * 80} className="h-full">
               <article className={`${TILE} group relative flex h-full flex-col overflow-hidden`}>
                 <div className="border-b-[2.5px] border-[#16130e]">
-                  <HoverMedia project={p} accent={categoryColor(p.category)} label="Hover — live visual" className="h-[160px] w-full sm:h-auto sm:aspect-[16/10] sm:max-h-[205px]" />
+                  <HoverMedia project={p} accent={categoryColor(p.category, fields)} label="Hover — live visual" className="h-[160px] w-full sm:h-auto sm:aspect-[16/10] sm:max-h-[205px]" />
                 </div>
                 <div className="flex flex-1 flex-col p-5">
                   <span
                     className="self-start rounded-full border-2 border-[#16130e] px-3 py-0.5 font-mono text-[11px] font-black tracking-widest uppercase"
-                    style={{ background: categoryColor(p.category), color: INK }}
+                    style={{ background: categoryColor(p.category, fields), color: INK }}
                   >
                     {p.category}
                   </span>
@@ -272,7 +271,7 @@ export default function BentoPop({ data }: { data: SiteData; entryKey?: number }
                       {splitList(p.techStack).join(" · ")}
                     </p>
                     <div className="min-h-7 pt-2">
-                      <ProjectLinks project={p} className="font-black" />
+                      <ProjectLinks project={p} github={s.github} className="font-black" />
                     </div>
                   </div>
                 </div>
@@ -285,14 +284,14 @@ export default function BentoPop({ data }: { data: SiteData; entryKey?: number }
           <Reveal className="mt-10">
             <div className={`${TILE} p-7`}>
               <h3 className="text-2xl font-black tracking-tight uppercase">
-                More builds <span className="text-[#ff6b4a]">★</span>
+                {settingText(data, "headingArchive", "More builds")} <span className="text-[#ff6b4a]">★</span>
               </h3>
               <ul className="mt-4 grid gap-x-10 gap-y-3 md:grid-cols-2">
                 {data.archive.map((p) => (
                   <li key={p.id} className="relative font-medium">
                     <span className="font-black"><ProjectTitleLink project={p} /></span>
                     <span className="opacity-80"> — {p.description}</span>
-                    <ProjectLinks project={p} className="mt-1 text-sm font-black" />
+                    <ProjectLinks project={p} github={s.github} className="mt-1 text-sm font-black" />
                   </li>
                 ))}
               </ul>
@@ -410,7 +409,7 @@ export default function BentoPop({ data }: { data: SiteData; entryKey?: number }
         </div>
       </section>
 
-      <DesignPreviewStrip />
+      <DesignPreviewStrip data={data} />
 
       {/* Contact */}
       <section id="contact" className="mx-auto max-w-7xl scroll-mt-10 px-5 pb-2 sm:px-8">

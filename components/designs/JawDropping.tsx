@@ -3,12 +3,12 @@
  * fixed dark navy, backend data, entry replays on switching into it. */
 import { useEffect, useRef, useState } from "react";
 import type { SiteData } from "@/lib/types";
+import { displayName, getFields, getStats, nameParts, numberWord, marqueeWords, roleWords, settingText } from "@/lib/site-dynamic";
 import { splitLines, splitList } from "@/lib/types";
-import { ContactForm, CvButton, DesignPreviewStrip, FIELD_INFO, HoverMedia, PortraitImage, ProjectLinks, ProjectTitleLink, STATS } from "./shared";
+import { ContactForm, CvButton, DesignPreviewStrip, HoverMedia, PortraitImage, ProjectLinks, ProjectTitleLink } from "./shared";
 
-const ROLES = ["Full-Stack Developer", "Blockchain Developer", "Data Engineer", "System Builder"];
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&@$";
-const MARQUEE = ["Blockchain", "Full-Stack", "Data Engineering", "21 Contracts", "152 Tests", "Live CCIP Bridge", "Escrow Systems", "Satellite Data"];
+
 
 function SplitWord({ text, className = "" }: { text: string; className?: string }) {
   return (
@@ -40,10 +40,12 @@ function Counter({ value, run }: { value: number; run: boolean }) {
 
 export default function JawDropping({ data, entryKey = 0 }: { data: SiteData; entryKey?: number }) {
   const s = data.settings;
+  const fields = getFields(data);
+  const stats = getStats(data);
+  const fullName = displayName(data);
+  const nm = nameParts(data);
+  const marquee = marqueeWords(data);
   const rootRef = useRef<HTMLDivElement>(null);
-  const loaderRef = useRef<HTMLDivElement>(null);
-  const countRef = useRef<HTMLDivElement>(null);
-  const barRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
@@ -53,9 +55,10 @@ export default function JawDropping({ data, entryKey = 0 }: { data: SiteData; en
   const trackRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLDivElement>(null);
   const nowRef = useRef<HTMLElement>(null);
-  const [loaderGone, setLoaderGone] = useState(false);
   const [countersRun, setCountersRun] = useState(false);
-  const [role, setRole] = useState(ROLES[0]);
+  const roles = roleWords(data);
+  const rolesKey = roles.join("|");
+  const [role, setRole] = useState(roles[0]);
   const [openField, setOpenField] = useState(0);
   const [copied, setCopied] = useState(false);
   const fieldBodyRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -64,17 +67,12 @@ export default function JawDropping({ data, entryKey = 0 }: { data: SiteData; en
 
   useEffect(() => {
     const root = rootRef.current;
-    setLoaderGone(false); setCountersRun(false);
-    if (countRef.current) countRef.current.textContent = "0";
-    if (barRef.current) barRef.current.style.width = "0%";
+    setCountersRun(false);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setLoaderGone(true); setCountersRun(true); return;
+      setCountersRun(true); return;
     }
     root?.classList.add("cine-anim");
-    let cancelled = false; let raf = 0;
-    const loaderEl = loaderRef.current;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    let cancelled = false;
     const heroIn = async () => {
       const gsap = (await import("gsap")).default;
       if (cancelled || !root) return;
@@ -83,32 +81,12 @@ export default function JawDropping({ data, entryKey = 0 }: { data: SiteData; en
       gsap.fromTo(root.querySelectorAll(".hero-meta, .hero-sub, .hero-stats"), { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out", stagger: 0.12, delay: 0.45 });
       setCountersRun(true);
     };
-    const finishLoad = async () => {
-      document.body.style.overflow = prevOverflow;
-      const gsap = (await import("gsap")).default;
-      if (cancelled) return;
-      if (loaderRef.current) {
-        gsap.to(loaderRef.current, { yPercent: -100, duration: 0.9, ease: "power4.inOut", delay: 0.15,
-          onComplete: () => { if (!cancelled) { setLoaderGone(true); void heroIn(); } } });
-      } else { setLoaderGone(true); void heroIn(); }
-    };
-    let start: number | null = null;
-    const tick = (ts: number) => {
-      if (cancelled) return;
-      if (!start) start = ts;
-      const p = Math.max(0, Math.min(1, (ts - start) / 1400));
-      const n = Math.max(0, Math.min(100, Math.round((1 - Math.pow(1 - p, 3)) * 100)));
-      if (countRef.current) countRef.current.textContent = String(n);
-      if (barRef.current) barRef.current.style.width = `${n}%`;
-      if (p < 1) raf = requestAnimationFrame(tick); else void finishLoad();
-    };
-    raf = requestAnimationFrame(tick);
+    void heroIn();
     return () => {
-      cancelled = true; cancelAnimationFrame(raf); document.body.style.overflow = prevOverflow;
+      cancelled = true;
       // Kill any in-flight entry tweens so GSAP never writes to nodes
       // React is unmounting (switching away mid-loader).
       void import("gsap").then(({ default: gsap }) => {
-        if (loaderEl) gsap.killTweensOf(loaderEl);
         if (root) gsap.killTweensOf(root.querySelectorAll(".letter, .hero-photo, .hero-meta, .hero-sub, .hero-stats"));
       }).catch(() => {});
     };
@@ -146,9 +124,10 @@ export default function JawDropping({ data, entryKey = 0 }: { data: SiteData; en
         if (frame / 2 >= text.length) { setRole(text); if (iv) clearInterval(iv); }
       }, 34);
     };
-    const t = setInterval(() => { ri = (ri + 1) % ROLES.length; scrambleTo(ROLES[ri]); }, 3400);
+    const list = rolesKey.split("|");
+    const t = setInterval(() => { ri = (ri + 1) % list.length; scrambleTo(list[ri]); }, 3400);
     return () => { clearInterval(t); if (iv) clearInterval(iv); };
-  }, []);
+  }, [rolesKey]);
 
   useEffect(() => {
     const canvas = canvasRef.current; if (!canvas) return;
@@ -268,18 +247,8 @@ export default function JawDropping({ data, entryKey = 0 }: { data: SiteData; en
       <div className="grain" aria-hidden="true" />
       <div ref={progressRef} className="progress" aria-hidden="true" />
       <div ref={cursorRef} className="cursor" aria-hidden="true"><span ref={cursorLabelRef} /></div>
-      {!loaderGone && (
-        <div ref={loaderRef} className="loader" aria-hidden="true">
-          <div className="l-top"><span>Portfolio ©2026</span><span>Systems, not screens</span></div>
-          <div className="l-name">Noushad<br />Alam<span>.</span></div>
-          <div className="l-bottom">
-            <div className="load-bar-wrap"><div ref={barRef} className="load-bar" /></div>
-            <div ref={countRef} className="load-count">0</div>
-          </div>
-        </div>
-      )}
       <nav className="cnav" aria-label="Main">
-        <a className="logo" href="#top" aria-label="Noushad Alam — home">NA<i>.</i></a>
+        <a className="logo" href="#top" aria-label={`${fullName} — home`}>{nm.initials}<i>.</i></a>
         <div className="nav-links">
           <a href="#fields">Fields</a><a href="#work">Work</a><a href="#about">About</a>
           <a href="#skills">Skills</a><a href="#experience">Experience</a>
@@ -292,15 +261,15 @@ export default function JawDropping({ data, entryKey = 0 }: { data: SiteData; en
         <div className="hero-inner">
           <div className="hero-meta">
             <span><span className="pulse" />{s.availability || "Open to opportunities"}</span>
-            <span>Blockchain <span className="dot">×</span> Full-Stack <span className="dot">×</span> Data</span>
-            <span>Portfolio — 2026</span>
+            <span>{fields.map((f) => f.name).join(" × ")}</span>
+            <span>Portfolio — {new Date().getFullYear()}</span>
           </div>
-          <h1 aria-label="Noushad Alam">
-            <span className="row row-name"><SplitWord text="Noushad" /></span>
+          <h1 aria-label={fullName}>
+            <span className="row row-name"><SplitWord text={nm.first} /></span>
             <span className="hero-photo" data-cursor="HELLO">
-              <PortraitImage src={s.photoUrl || "/noushad.jpg"} alt="Portrait of Noushad Alam in a blue suit" priority sizes="(max-width: 640px) 210px, 360px" />
+              <PortraitImage src={s.photoUrl || "/noushad.jpg"} alt={`Portrait of ${fullName}`} priority sizes="(max-width: 640px) 210px, 360px" />
             </span>
-            <span className="row row-alam"><SplitWord text="Alam" className="outline" /><span className="star" aria-hidden="true">✦</span></span>
+            <span className="row row-alam"><SplitWord text={nm.rest} className="outline" /><span className="star" aria-hidden="true">✦</span></span>
           </h1>
           <div className="hero-sub">
             <div>
@@ -314,9 +283,9 @@ export default function JawDropping({ data, entryKey = 0 }: { data: SiteData; en
           </div>
         </div>
         <div className="hero-stats">
-          {STATS.map((st) => (
+          {stats.map((st) => (
             <div key={st.label}>
-              <div className="num"><Counter value={st.value} run={countersRun} /><i>{st.value === 21 ? "+" : st.value === 3 ? "×" : ""}</i></div>
+              <div className="num"><Counter value={st.value} run={countersRun} /><i>{st.suffix}</i></div>
               <div className="lbl">{st.label}</div>
             </div>
           ))}
@@ -324,16 +293,16 @@ export default function JawDropping({ data, entryKey = 0 }: { data: SiteData; en
       </header>
       <div className="marquee-wrap" aria-hidden="true">
         <div className="marquee"><div className="marquee-track">
-          {[...MARQUEE, ...MARQUEE, ...MARQUEE, ...MARQUEE].map((w, i) => <span key={i}>{w} ✦</span>)}
+          {[...marquee, ...marquee, ...marquee, ...marquee].map((w, i) => <span key={i}>{w} ✦</span>)}
         </div></div>
       </div>
       <main>
         <section id="fields" className="csec">
           <div className="sec-head cine-reveal">
-            <div><p className="sec-tag">( 01 ) — What I do</p><h2>Three fields,<br /><span className="outline">one builder</span></h2></div>
-            <p className="sec-note">Most developers pick one lane. My work sits where these three meet — the contract that holds the rules, the product people touch, and the data underneath it all. Tap a field to open it.</p>
+            <div><p className="sec-tag">( 01 ) — What I do</p><h2>{numberWord(fields.length)} fields,<br /><span className="outline">one builder</span></h2></div>
+            <p className="sec-note">Most developers pick one lane. My work sits where these meet — the contract that holds the rules, the product people touch, and the data underneath it all. Tap a field to open it.</p>
           </div>
-          {FIELD_INFO.map((f, i) => (
+          {fields.map((f, i) => (
             <div key={f.name} className={`field ${openField === i ? "open" : ""}`}>
               <button type="button" className="field-btn" aria-expanded={openField === i} onClick={() => setOpenField(openField === i ? -1 : i)}>
                 <span className="f-num">/ 0{i + 1}</span><span className="f-title">{f.name}</span><span className="f-plus" aria-hidden="true">+</span>
@@ -350,7 +319,7 @@ export default function JawDropping({ data, entryKey = 0 }: { data: SiteData; en
           <div ref={workScrollRef} className="work-scroll">
             <div className="work-stage">
               <div className="sec-head">
-                <div><p className="sec-tag">( 02 ) — Selected work</p><h2>Proof, <span className="outline">not promises</span></h2></div>
+                <div><p className="sec-tag">( 02 ) — {settingText(data, "headingWork", "Selected Work")}</p><h2>Proof, <span className="outline">not promises</span></h2></div>
                 <p className="sec-note">Six builds, each with the proof behind it. <span className="scroll-hint">Keep scrolling — the work moves sideways →</span></p>
               </div>
               <div className="hscroll"><div ref={trackRef} className="htrack">
@@ -362,7 +331,7 @@ export default function JawDropping({ data, entryKey = 0 }: { data: SiteData; en
                     <h3><ProjectTitleLink project={p} /></h3>
                     <p className="c-lead">{p.description}</p>
                     <div className="chips">{splitList(p.techStack).map((t) => <span key={t}>{t}</span>)}</div>
-                    <ProjectLinks project={p} className="font-mono text-sm text-[#82a6ff]" />
+                    <ProjectLinks project={p} github={s.github} className="font-mono text-sm text-[#82a6ff]" />
                   </article>
                 ))}
               </div></div>
@@ -374,11 +343,11 @@ export default function JawDropping({ data, entryKey = 0 }: { data: SiteData; en
             </div>
           </div>
           <div className="archive cine-reveal">
-            <h3>More builds — the archive</h3>
+            <h3>{settingText(data, "headingArchive", "More builds")} — the archive</h3>
             {data.archive.map((p) => (
               <div key={p.id} className="arch-row">
                 <span className="a-name"><ProjectTitleLink project={p} /></span><span className="a-kind">{p.category}</span>
-                <ProjectLinks project={p} className="font-mono text-xs text-[#82a6ff]" />
+                <ProjectLinks project={p} github={s.github} className="font-mono text-xs text-[#82a6ff]" />
               </div>
             ))}
           </div>
@@ -390,7 +359,7 @@ export default function JawDropping({ data, entryKey = 0 }: { data: SiteData; en
           </div>
           <div className="about-grid">
             <div className="about-photo cine-reveal" data-cursor="YE BHI MAIN">
-              <PortraitImage className="about-img" src={s.photoUrl || "/noushad.jpg"} alt="Portrait of Noushad Alam" sizes="(max-width: 900px) 460px, 520px" />
+              <PortraitImage className="about-img" src={s.photoUrl || "/noushad.jpg"} alt={`Portrait of ${fullName}`} sizes="(max-width: 900px) 460px, 520px" />
               <span className="badge"><i>●</i> Ye bhi main hun</span>
             </div>
             <div>
@@ -452,7 +421,7 @@ export default function JawDropping({ data, entryKey = 0 }: { data: SiteData; en
             </div>
           </div>
         </section>
-        <DesignPreviewStrip dark />
+        <DesignPreviewStrip data={data} dark />
         <section id="contact" className="csec contact">
           <p className="sec-tag cine-reveal">( 06 ) — Contact</p>
           <a className="big-talk cine-reveal" href={`mailto:${s.email}`} data-cursor="EMAIL">
@@ -485,8 +454,8 @@ export default function JawDropping({ data, entryKey = 0 }: { data: SiteData; en
         </section>
       </main>
       <footer className="cfoot">
-        <span className="f-name">Noushad Alam</span><span>© 2026 Noushad Alam</span>
-        <span>Systems, not screens</span><a href="#top">Back to top ↑</a>
+        <span className="f-name">{fullName}</span><span>© {new Date().getFullYear()} {fullName}</span>
+        <span>{settingText(data, "footerText", "Systems, not screens")}</span><a href="#top">Back to top ↑</a>
       </footer>
     </div>
   );

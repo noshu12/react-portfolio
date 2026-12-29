@@ -3,49 +3,18 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { ProjectData, SiteData } from "@/lib/types";
+import { getStats, nameParts } from "@/lib/site-dynamic";
 import ProjectAnimation from "./ProjectAnimation";
 
-export const FIELD_INFO = [
-  {
-    name: "Blockchain",
-    color: "#7c3aed",
-    blurb:
-      "Smart contracts that hold real logic: tokens, marketplaces, multisig, upgradeable systems and cross-chain bridges — tested with Foundry and proven on testnets.",
-    points: ["Solidity & Foundry", "ERC-20 / ERC-721", "Chainlink CCIP & VRF", "UUPS upgradeable contracts"],
-  },
-  {
-    name: "Full-Stack",
-    color: "#c2410c",
-    blurb:
-      "Complete products, not demos: marketplaces with escrow payments, admin panels, APIs and interfaces people can actually use every day.",
-    points: ["React & Next.js", "Node.js REST APIs", "MongoDB & PostgreSQL", "Admin panels & dashboards"],
-  },
-  {
-    name: "Data Engineering",
-    color: "#0f766e",
-    blurb:
-      "Pipelines that move and model data reliably — from satellite imagery and APIs into warehouses that reporting can trust.",
-    points: ["Python & SQL", "Apache Airflow ETL", "Snowflake & Databricks", "Google Earth Engine"],
-  },
-];
-
-/** The one stats set shown in every design. The two 152s are both real:
- * 152 passing smart-contract tests, and (labelled in the KUCIP project
- * text) 152 satellite-checked planting points. */
-export const STATS = [
-  { value: 6, label: "Selected projects", sub: "selected work" },
-  { value: 3, label: "Fields", sub: "blockchain · full-stack · data" },
-  { value: 21, label: "Smart contracts", sub: "deployed & tested" },
-  { value: 152, label: "Passing tests", sub: "smart-contract test suite" },
-];
-
 export function StatsRow({
+  data,
   className = "",
   itemClassName = "",
   numberClassName = "text-[28px] font-black tracking-tight sm:text-5xl",
   labelClassName = "mt-1 text-xs font-bold tracking-[0.2em] uppercase opacity-80",
   subClassName = "mt-0.5 text-[11px] opacity-75",
 }: {
+  data: SiteData;
   className?: string;
   itemClassName?: string;
   numberClassName?: string;
@@ -54,7 +23,7 @@ export function StatsRow({
 }) {
   return (
     <div className={`grid grid-cols-2 md:grid-cols-4 ${className}`}>
-      {STATS.map((st) => (
+      {getStats(data).map((st) => (
         <div key={st.label} className={itemClassName}>
           <p className={numberClassName}>
             <AnimatedCounter value={st.value} />
@@ -257,8 +226,9 @@ export function PortraitImage({
 /** Where a card click goes: live site first, code as fallback.
  * Only real project URLs (bare GitHub profile roots excluded). */
 export function projectHref(project: ProjectData): string {
+  // Title/card link only when the project is live. No live site = no
+  // title link. GitHub link lives separately in the card grid below.
   if (isRealProjectUrl(project.liveUrl)) return project.liveUrl;
-  if (isRealProjectUrl(project.codeUrl)) return project.codeUrl;
   return "";
 }
 
@@ -284,7 +254,7 @@ export function ProjectTitleLink({
   const href = projectHref(project);
   const label = children ?? project.title;
   if (!href) return <span className={className}>{label}</span>;
-  const kind = isRealProjectUrl(project.liveUrl) ? "live site" : "code";
+  const kind = "live site";
   return (
     <a
       href={href}
@@ -359,13 +329,17 @@ export function HoverMedia({
 
 export function ProjectLinks({
   project,
+  github = "",
   className = "",
 }: {
   project: ProjectData;
+  github?: string;
   className?: string;
 }) {
   const live = isRealProjectUrl(project.liveUrl) ? project.liveUrl : "";
-  const code = isRealProjectUrl(project.codeUrl) ? project.codeUrl : "";
+  // GitHub link always shows in the grid: project repo first, else the
+  // owner's GitHub profile from admin settings.
+  const code = isRealProjectUrl(project.codeUrl) ? project.codeUrl : github;
   if (!live && !code) return null;
   return (
     <div className={`project-links relative z-[2] flex flex-wrap gap-4 ${className}`}>
@@ -376,7 +350,7 @@ export function ProjectLinks({
       )}
       {code && (
         <a href={code} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:opacity-70">
-          View code ↗
+          GitHub ↗
         </a>
       )}
     </div>
@@ -572,7 +546,9 @@ const DESIGN_PREVIEWS = [
  * Clicking a card switches the whole site to that design
  * (DesignSwitcher listens for the event).
  */
-export function DesignPreviewStrip({ dark = false }: { dark?: boolean }) {
+export function DesignPreviewStrip({ data, dark = false }: { data: SiteData; dark?: boolean }) {
+  const previewName = nameParts(data);
+  const previewTagline = data.settings.tagline || "";
   const scrollRef = useRef<HTMLDivElement>(null);
   // Auto-advance pauses while ANY of these hold: pointer hovering the
   // strip itself, keyboard focus inside it, or a recent drag/touch.
@@ -758,13 +734,13 @@ export function DesignPreviewStrip({ dark = false }: { dark?: boolean }) {
                   <span className="h-2.5 w-2.5 rounded-full" style={{ background: d.accent }} />
                 </span>
                 <span className={`mt-4 block text-[26px] leading-[0.92] font-black tracking-tighter uppercase ${d.font}`}>
-                  Noushad
+                  {previewName.first}
                   <br />
-                  Alam<span style={{ color: d.accent }}>.</span>
+                  {previewName.rest}<span style={{ color: d.accent }}>.</span>
                 </span>
                 <span className="mt-4 block h-1.5 w-16" style={{ background: d.accent }} />
                 <span className="mt-3 block text-[11px] leading-relaxed opacity-80">
-                  Blockchain · Full-Stack · Data Engineering
+                  {previewTagline}
                 </span>
                 <span className="mt-5 flex gap-1.5" aria-hidden="true">
                   {[0, 1, 2].map((n) => (

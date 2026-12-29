@@ -18,6 +18,27 @@ const MAX_LENGTHS: Record<string, number> = {
   availability: 200,
   cvUrl: 2048,
   photoUrl: 2048,
+  statContracts: 10,
+  statTests: 10,
+  fieldsJson: 8000,
+  headingWork: 200,
+  headingArchive: 200,
+  headingAbout: 200,
+  headingExperience: 200,
+  headingContact: 200,
+  footerText: 200,
+  marqueeWords: 2000,
+  roleWords: 2000,
+  statSelectedOverride: 200,
+  statFieldsOverride: 200,
+  statSelectedLabel: 200,
+  statSelectedSub: 200,
+  statFieldsLabel: 200,
+  statFieldsSub: 200,
+  statContractsLabel: 200,
+  statContractsSub: 200,
+  statTestsLabel: 200,
+  statTestsSub: 200,
 };
 
 const ALLOWED_KEYS = Object.keys(MAX_LENGTHS);
@@ -66,6 +87,17 @@ export async function PUT(req: Request) {
         { error: `${key} is too long (${MAX_LENGTHS[key]} characters max).` },
         { status: 400 }
       );
+    }
+    if ((key === "statContracts" || key === "statTests" || key === "statSelectedOverride" || key === "statFieldsOverride") && value && !/^\d+$/.test(value)) {
+      return NextResponse.json({ error: `${key} must be a whole number.` }, { status: 400 });
+    }
+    if (key === "fieldsJson" && value) {
+      try {
+        const parsed = JSON.parse(value) as unknown;
+        if (!Array.isArray(parsed)) throw new Error("not an array");
+      } catch {
+        return NextResponse.json({ error: "fieldsJson must be a JSON array." }, { status: 400 });
+      }
     }
     if (key === "email" && value && !isValidEmail(value)) {
       return NextResponse.json({ error: "email must be a valid email address." }, { status: 400 });

@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import type { SiteData } from "@/lib/types";
+import { getFields, nameParts, numberWord, type FieldInfo, roleWords, settingText } from "@/lib/site-dynamic";
 import { splitLines, splitList } from "@/lib/types";
 import {
   ContactForm,
   CvButton,
   DesignPreviewStrip,
-  FIELD_INFO,
   HoverMedia,
   MobileNav,
   PortraitImage,
@@ -25,11 +25,6 @@ const PAPER = "#e9ebe1";
 const ACCENT = "#c2410c";
 const FIELD_COLORS = ["#5b3df0", "#c2410c", "#076b58"];
 
-const WORDS = [
-  { text: "builds on-chain.", color: FIELD_COLORS[0] },
-  { text: "ships products.", color: FIELD_COLORS[1] },
-  { text: "moves data.", color: FIELD_COLORS[2] },
-];
 
 const NAV: [string, string][] = [
   ["Work", "#work"],
@@ -38,22 +33,25 @@ const NAV: [string, string][] = [
   ["Contact", "#contact"],
 ];
 
-function categoryColor(category: string): string {
-  const i = FIELD_INFO.findIndex((f) => f.name === category);
+function categoryColor(category: string, fields: FieldInfo[]): string {
+  const i = fields.findIndex((f) => f.name === category);
   return FIELD_COLORS[i] ?? ACCENT;
 }
 
 export default function CreamEditorial({ data }: { data: SiteData; entryKey?: number }) {
   const s = data.settings;
+  const fields = getFields(data);
+  const words = roleWords(data);
   const [word, setWord] = useState(0);
+  const wordsLength = words.length;
   useEffect(() => {
-    const t = setInterval(() => setWord((w) => (w + 1) % WORDS.length), 2600);
+    const t = setInterval(() => setWord((w) => (w + 1) % wordsLength), 2600);
     return () => clearInterval(t);
-  }, []);
+  }, [wordsLength]);
 
-  const nameParts = (s.name ?? "").trim().split(/\s+/).filter(Boolean);
-  const firstName = nameParts[0] ?? "";
-  const lastName = nameParts.slice(1).join(" ");
+  const nm = nameParts(data);
+  const firstName = nm.first;
+  const lastName = nm.rest;
 
   return (
     <main className="overflow-x-clip" style={{ background: PAPER, color: INK }}>
@@ -119,10 +117,10 @@ export default function CreamEditorial({ data }: { data: SiteData; entryKey?: nu
               <span
                 key={word}
                 className="word-swap inline-block font-semibold"
-                style={{ color: WORDS[word].color }}
+                style={{ color: fields[word % fields.length]?.color ?? FIELD_COLORS[word % FIELD_COLORS.length] }}
                 aria-live="polite"
               >
-                {WORDS[word].text}
+                {words[word % words.length]}
               </span>
             </p>
 
@@ -168,7 +166,7 @@ export default function CreamEditorial({ data }: { data: SiteData; entryKey?: nu
                 </div>
               </div>
             </div>
-            {FIELD_INFO.map((f, i) => (
+            {fields.map((f, i) => (
               <span
                 key={f.name}
                 className={`absolute z-10 rounded-full px-3 py-1 font-mono text-[10px] font-bold tracking-widest whitespace-nowrap text-white uppercase shadow-lg ${
@@ -195,7 +193,7 @@ export default function CreamEditorial({ data }: { data: SiteData; entryKey?: nu
 
       {/* Stats */}
       <section aria-label="Proof in numbers" className="mx-auto max-w-7xl px-5 pb-10 sm:px-8 sm:pb-12">
-        <StatsRow
+        <StatsRow data={data}
           className="border-y border-black/20"
           itemClassName="relative p-4 sm:p-5 odd:border-r odd:border-black/15 max-md:[&:nth-child(-n+2)]:border-b max-md:[&:nth-child(-n+2)]:border-black/15 md:border-r md:border-black/15 md:last:border-r-0 before:absolute before:inset-x-0 before:top-0 before:h-[3px] [&:nth-child(1)]:before:bg-[#5b3df0] [&:nth-child(2)]:before:bg-[#c2410c] [&:nth-child(3)]:before:bg-[#076b58] [&:nth-child(4)]:before:bg-[#12140f]"
           numberClassName="text-[28px] font-black tracking-tight sm:text-5xl"
@@ -208,7 +206,7 @@ export default function CreamEditorial({ data }: { data: SiteData; entryKey?: nu
           <div className="animate-marquee flex w-max gap-10 text-base font-extrabold tracking-tight whitespace-nowrap uppercase hover:[animation-play-state:paused]">
             {[0, 1].map((n) => (
               <span key={n} className="flex gap-10">
-                {["Solidity", "Next.js", "Foundry", "Python", "Snowflake", "Chainlink CCIP", "Node.js", "Airflow", "PostgreSQL", "React"].map(
+                {Array.from(new Set(data.skillCategories.flatMap((c) => splitList(c.skills)))).slice(0, 10).map(
                   (t, i) => (
                     <span key={t}>
                       {t} <span style={{ color: FIELD_COLORS[i % FIELD_COLORS.length] }}>✦</span>
@@ -224,7 +222,7 @@ export default function CreamEditorial({ data }: { data: SiteData; entryKey?: nu
       {/* Selected work */}
       <section id="work" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-11 sm:px-8 sm:py-16">
         <Reveal>
-          <p className="font-mono text-xs tracking-[0.3em] uppercase opacity-60">01 — Selected work</p>
+          <p className="font-mono text-xs tracking-[0.3em] uppercase opacity-60">01 — {settingText(data, "headingWork", "Selected Work")}</p>
           <h2 className="mt-3 text-[32px] font-black tracking-tight uppercase sm:text-7xl">
             The <span className="font-serif font-normal italic normal-case" style={{ color: ACCENT }}>work</span>
           </h2>
@@ -240,7 +238,7 @@ export default function CreamEditorial({ data }: { data: SiteData; entryKey?: nu
                 <div className="relative">
                   <HoverMedia
                     project={p}
-                    accent={categoryColor(p.category)}
+                    accent={categoryColor(p.category, fields)}
                     label="Hover — live visual"
                     className="h-[160px] w-full rounded-2xl ring-1 ring-black/10 sm:h-auto sm:aspect-[21/10] sm:max-h-[260px]"
                   />
@@ -252,7 +250,7 @@ export default function CreamEditorial({ data }: { data: SiteData; entryKey?: nu
                   <h3 className="text-[22px] leading-tight font-bold tracking-tight transition-transform duration-500 group-hover:translate-x-1 group-focus-within:translate-x-1 sm:text-[28px]">
                     <ProjectTitleLink project={p} />
                   </h3>
-                  <span className="font-mono text-xs font-bold whitespace-nowrap uppercase" style={{ color: categoryColor(p.category) }}>
+                  <span className="font-mono text-xs font-bold whitespace-nowrap uppercase" style={{ color: categoryColor(p.category, fields) }}>
                     {p.category}
                   </span>
                 </div>
@@ -262,7 +260,7 @@ export default function CreamEditorial({ data }: { data: SiteData; entryKey?: nu
                     {splitList(p.techStack).join(" · ")}
                   </p>
                   <div className="min-h-7 pt-2">
-                    <ProjectLinks project={p} className="font-medium" />
+                    <ProjectLinks project={p} github={s.github} className="font-medium" />
                   </div>
                 </div>
               </article>
@@ -272,16 +270,16 @@ export default function CreamEditorial({ data }: { data: SiteData; entryKey?: nu
 
         {data.archive.length > 0 && (
           <Reveal className="mt-12">
-            <h3 className="font-mono text-xs tracking-[0.3em] uppercase opacity-60">More builds</h3>
+            <h3 className="font-mono text-xs tracking-[0.3em] uppercase opacity-60">{settingText(data, "headingArchive", "More builds")}</h3>
             <ul className="mt-4 divide-y divide-black/10 border-y border-black/10">
               {data.archive.map((p) => (
                 <li key={p.id} className="relative grid gap-1 py-4 transition hover:bg-black/[0.03] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:px-2">
                   <div className="min-w-0">
                     <span className="text-lg font-semibold"><ProjectTitleLink project={p} /></span>
                     <span className="opacity-80"> — {p.description}</span>
-                    <ProjectLinks project={p} className="mt-1 text-sm font-medium" />
+                    <ProjectLinks project={p} github={s.github} className="mt-1 text-sm font-medium" />
                   </div>
-                  <span className="font-mono text-xs font-bold uppercase" style={{ color: categoryColor(p.category) }}>
+                  <span className="font-mono text-xs font-bold uppercase" style={{ color: categoryColor(p.category, fields) }}>
                     {p.category}
                   </span>
                 </li>
@@ -294,13 +292,13 @@ export default function CreamEditorial({ data }: { data: SiteData; entryKey?: nu
       {/* Fields */}
       <section id="fields" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-11 sm:px-8 sm:py-14">
         <Reveal>
-          <p className="font-mono text-xs tracking-[0.3em] uppercase opacity-60">02 — Three fields</p>
+          <p className="font-mono text-xs tracking-[0.3em] uppercase opacity-60">02 — {numberWord(fields.length)} fields</p>
           <h2 className="mt-3 text-[30px] font-black tracking-tight uppercase sm:text-6xl">
             What I do <span className="font-serif font-normal italic normal-case" style={{ color: ACCENT }}>best</span>
           </h2>
         </Reveal>
         <div className="mt-10">
-          {FIELD_INFO.map((f, i) => (
+          {fields.map((f, i) => (
             <Reveal key={f.name}>
               <div className="group grid gap-4 border-t border-black/15 py-6 last:border-b sm:py-7 md:grid-cols-[72px_minmax(0,1fr)_minmax(0,1fr)] md:items-start">
                 <span
@@ -334,7 +332,7 @@ export default function CreamEditorial({ data }: { data: SiteData; entryKey?: nu
       {/* About + toolbox */}
       <section id="about" className="mx-auto grid max-w-7xl scroll-mt-24 gap-10 px-5 py-11 sm:px-8 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
         <Reveal>
-          <p className="font-mono text-xs tracking-[0.3em] uppercase opacity-60">03 — About</p>
+          <p className="font-mono text-xs tracking-[0.3em] uppercase opacity-60">03 — {settingText(data, "headingAbout", "About me")}</p>
           <p className="font-serif mt-5 text-2xl leading-snug italic sm:text-3xl">{s.about}</p>
           <ul className="mt-7 space-y-3">
             {splitLines(s.aboutBullets ?? "").map((b, i) => (
@@ -366,7 +364,7 @@ export default function CreamEditorial({ data }: { data: SiteData; entryKey?: nu
       {/* Experience / education / certifications */}
       <section className="mx-auto max-w-7xl px-5 pb-11 sm:px-8 sm:pb-16">
         <Reveal>
-          <p className="font-mono text-xs tracking-[0.3em] uppercase opacity-60">04 — Experience &amp; credentials</p>
+          <p className="font-mono text-xs tracking-[0.3em] uppercase opacity-60">04 — {settingText(data, "headingExperience", "Experience & credentials")}</p>
         </Reveal>
         <div className="mt-8 grid gap-10 lg:grid-cols-3">
           <div className="space-y-8">
@@ -422,13 +420,13 @@ export default function CreamEditorial({ data }: { data: SiteData; entryKey?: nu
         </div>
       </section>
 
-      <DesignPreviewStrip />
+      <DesignPreviewStrip data={data} />
 
       {/* Contact */}
       <section id="contact" className="scroll-mt-16" style={{ background: INK, color: "#eef0e4" }}>
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-11 sm:px-8 sm:py-16 lg:grid-cols-2">
           <Reveal>
-            <p className="font-mono text-xs tracking-[0.3em] uppercase opacity-60">05 — Contact</p>
+            <p className="font-mono text-xs tracking-[0.3em] uppercase opacity-60">05 — {settingText(data, "headingContact", "Contact")}</p>
             <h2 className="mt-4 text-[40px] font-black tracking-tighter uppercase sm:text-8xl">
               Let&apos;s
               <span className="font-serif block font-normal italic normal-case" style={{ color: "#ff6a2b" }}>

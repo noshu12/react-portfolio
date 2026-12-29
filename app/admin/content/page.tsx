@@ -95,7 +95,7 @@ export default function AdminContentPage() {
             <input id="name" value={form.name ?? ""} onChange={(e) => set("name", e.target.value)} className={inputClass} />
           </div>
           <div>
-            <label htmlFor="tagline" className={labelClass}>Tagline (three fields)</label>
+            <label htmlFor="tagline" className={labelClass}>Tagline</label>
             <input id="tagline" value={form.tagline ?? ""} onChange={(e) => set("tagline", e.target.value)} className={inputClass} />
           </div>
           <div className="sm:col-span-2">
@@ -131,6 +131,97 @@ export default function AdminContentPage() {
           <div>
             <label htmlFor="twitter" className={labelClass}>Twitter / X URL (optional)</label>
             <input id="twitter" value={form.twitter ?? ""} onChange={(e) => set("twitter", e.target.value)} className={inputClass} placeholder="Leave blank to hide" />
+          </div>
+          <div>
+            <label htmlFor="statContracts" className={labelClass}>Smart contracts count (stat)</label>
+            <input id="statContracts" inputMode="numeric" value={form.statContracts ?? ""} onChange={(e) => set("statContracts", e.target.value)} className={inputClass} placeholder="21" />
+            <p className="mt-1.5 text-xs text-neutral-500">Shown in every design&apos;s stats and marquee. Selected-projects and fields counts update automatically from your projects.</p>
+          </div>
+          <div>
+            <label htmlFor="statTests" className={labelClass}>Passing tests count (stat)</label>
+            <input id="statTests" inputMode="numeric" value={form.statTests ?? ""} onChange={(e) => set("statTests", e.target.value)} className={inputClass} placeholder="152" />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="fieldsJson" className={labelClass}>Field descriptions (JSON, optional)</label>
+            <textarea id="fieldsJson" rows={6} value={form.fieldsJson ?? ""} onChange={(e) => set("fieldsJson", e.target.value)} className={`${inputClass} font-mono text-xs`} placeholder='[{"name":"Blockchain","blurb":"...","points":["..."]}]' />
+            <p className="mt-1.5 text-xs text-neutral-500">Fields themselves come from your project categories — add a project in a new category and a new field appears. This JSON only sets each field&apos;s description and bullet points.</p>
+          </div>
+          <div className="sm:col-span-2 pt-2">
+            <h2 className="text-lg font-black tracking-tight">Headings, stats &amp; moving words</h2>
+            <p className="text-xs text-neutral-500">Everything below changes the live site in all 7 designs. Selected-projects and fields numbers count themselves from your projects; overrides are only if you want a different number shown.</p>
+          </div>
+          <div>
+            <label htmlFor="headingWork" className={labelClass}>Selected work heading</label>
+            <input id="headingWork" value={form.headingWork ?? ""} onChange={(e) => set("headingWork", e.target.value)} className={inputClass} />
+          </div>
+          <div>
+            <label htmlFor="headingArchive" className={labelClass}>Archive heading</label>
+            <input id="headingArchive" value={form.headingArchive ?? ""} onChange={(e) => set("headingArchive", e.target.value)} className={inputClass} />
+          </div>
+          <div>
+            <label htmlFor="headingAbout" className={labelClass}>About heading</label>
+            <input id="headingAbout" value={form.headingAbout ?? ""} onChange={(e) => set("headingAbout", e.target.value)} className={inputClass} />
+          </div>
+          <div>
+            <label htmlFor="headingExperience" className={labelClass}>Experience heading</label>
+            <input id="headingExperience" value={form.headingExperience ?? ""} onChange={(e) => set("headingExperience", e.target.value)} className={inputClass} />
+          </div>
+          <div>
+            <label htmlFor="headingContact" className={labelClass}>Contact heading</label>
+            <input id="headingContact" value={form.headingContact ?? ""} onChange={(e) => set("headingContact", e.target.value)} className={inputClass} />
+          </div>
+          <div>
+            <label htmlFor="footerText" className={labelClass}>Footer line</label>
+            <input id="footerText" value={form.footerText ?? ""} onChange={(e) => set("footerText", e.target.value)} className={inputClass} />
+          </div>
+          <div>
+            <label htmlFor="statSelectedOverride" className={labelClass}>Selected count override (blank = auto)</label>
+            <input id="statSelectedOverride" value={form.statSelectedOverride ?? ""} onChange={(e) => set("statSelectedOverride", e.target.value)} className={inputClass} />
+          </div>
+          <div>
+            <label htmlFor="statFieldsOverride" className={labelClass}>Fields count override (blank = auto)</label>
+            <input id="statFieldsOverride" value={form.statFieldsOverride ?? ""} onChange={(e) => set("statFieldsOverride", e.target.value)} className={inputClass} />
+          </div>
+          <div>
+            <label htmlFor="statSelectedLabel" className={labelClass}>Stat 1 label</label>
+            <input id="statSelectedLabel" value={form.statSelectedLabel ?? ""} onChange={(e) => set("statSelectedLabel", e.target.value)} className={inputClass} />
+          </div>
+          <div>
+            <label htmlFor="statSelectedSub" className={labelClass}>Stat 1 sub-line</label>
+            <input id="statSelectedSub" value={form.statSelectedSub ?? ""} onChange={(e) => set("statSelectedSub", e.target.value)} className={inputClass} />
+          </div>
+          <div>
+            <label htmlFor="statFieldsLabel" className={labelClass}>Stat 2 label</label>
+            <input id="statFieldsLabel" value={form.statFieldsLabel ?? ""} onChange={(e) => set("statFieldsLabel", e.target.value)} className={inputClass} />
+          </div>
+          <div>
+            <label htmlFor="statFieldsSub" className={labelClass}>Stat 2 sub-line (blank = field names)</label>
+            <input id="statFieldsSub" value={form.statFieldsSub ?? ""} onChange={(e) => set("statFieldsSub", e.target.value)} className={inputClass} />
+          </div>
+          <div>
+            <label htmlFor="statContractsLabel" className={labelClass}>Stat 3 label</label>
+            <input id="statContractsLabel" value={form.statContractsLabel ?? ""} onChange={(e) => set("statContractsLabel", e.target.value)} className={inputClass} />
+          </div>
+          <div>
+            <label htmlFor="statContractsSub" className={labelClass}>Stat 3 sub-line</label>
+            <input id="statContractsSub" value={form.statContractsSub ?? ""} onChange={(e) => set("statContractsSub", e.target.value)} className={inputClass} />
+          </div>
+          <div>
+            <label htmlFor="statTestsLabel" className={labelClass}>Stat 4 label</label>
+            <input id="statTestsLabel" value={form.statTestsLabel ?? ""} onChange={(e) => set("statTestsLabel", e.target.value)} className={inputClass} />
+          </div>
+          <div>
+            <label htmlFor="statTestsSub" className={labelClass}>Stat 4 sub-line</label>
+            <input id="statTestsSub" value={form.statTestsSub ?? ""} onChange={(e) => set("statTestsSub", e.target.value)} className={inputClass} />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="marqueeWords" className={labelClass}>Marquee words (one per line)</label>
+            <textarea id="marqueeWords" rows={4} value={form.marqueeWords ?? ""} onChange={(e) => set("marqueeWords", e.target.value)} className={inputClass} />
+            <p className="mt-1.5 text-xs text-neutral-500">The scrolling tape in each design. Contract/test counts are added automatically at the end.</p>
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="roleWords" className={labelClass}>Rotating role words (one per line)</label>
+            <textarea id="roleWords" rows={4} value={form.roleWords ?? ""} onChange={(e) => set("roleWords", e.target.value)} className={inputClass} />
           </div>
           <div>
             <label htmlFor="photoUrl" className={labelClass}>Photo</label>
@@ -170,7 +261,7 @@ export default function AdminContentPage() {
             )}
             <p className="mt-1.5 text-xs text-neutral-500">{uploadNote}</p>
             <p className="mt-1.5 text-xs text-neutral-500">
-              {form.cvUrl ? "Uploaded CV is live on the site (it replaces the generated CV)." : "No uploaded CV — the site serves a generated CV until you upload your Master CV PDF here."}
+              {form.cvUrl ? "Uploaded CV is live on the site (it replaces the built-in Master CV)." : "No uploaded CV — the site serves the Master CV at /cv.pdf until you upload a newer one here."}
             </p>
           </div>
         </div>

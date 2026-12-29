@@ -9,6 +9,7 @@ export interface ProjectData {
   codeUrl: string;
   imageUrl: string;
   videoUrl: string;
+  diagramType?: string;
   featured: boolean;
   sortOrder: number;
 }

@@ -19,6 +19,9 @@ const CATEGORY_COLORS: Record<string, string> = {
 
 const CSS = `
 .pa * { transform-box: fill-box; }
+/* Arms positioned with rotate(deg cx cy) need view-box coordinates —
+   fill-box double-counts the centre and flings them across the labels. */
+.pa .pa-spin > g { transform-box: view-box; }
 .pa[data-paused="true"] * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   .pa * { animation: none !important; }
@@ -189,22 +192,30 @@ function PipelineScene({ c, variant }: { c: string; variant: "merge" | "weather"
   if (variant === "scd") {
     return (
       <g>
-        <g className="pa-spin" style={{ transformOrigin: "110px 105px" }}>
+        {/* Compact flake: arm radius 42 around x=98, so the spinning arms
+            (max reach x=140) can never sweep across the version rows. */}
+        <g className="pa-spin" style={{ transformOrigin: "center" }}>
           {[0, 60, 120].map((deg) => (
-            <g key={deg} transform={`rotate(${deg} 110 105)`}>
-              <line x1="110" y1="48" x2="110" y2="162" stroke={c} strokeWidth="4" strokeLinecap="round" />
-              <path d="M96 62 L110 76 L124 62 M96 148 L110 134 L124 148" fill="none" stroke={c} strokeWidth="3.5" strokeLinecap="round" />
+            <g key={deg} transform={`rotate(${deg} 98 105)`}>
+              <line x1="98" y1="63" x2="98" y2="147" stroke={c} strokeWidth="4" strokeLinecap="round" />
+              <path d="M86 75 L98 87 L110 75 M86 135 L98 123 L110 135" fill="none" stroke={c} strokeWidth="3.5" strokeLinecap="round" />
             </g>
           ))}
         </g>
-        <Label x={110} y={196} fill={c}>SNOWFLAKE</Label>
-        <line x1="176" y1="105" x2="232" y2="105" stroke={c} strokeWidth="2.5" className="pa-flow" />
+        <Label x={98} y={196} fill={c}>SNOWFLAKE</Label>
+        {/* Branch lines stop at each row's left edge — they never cross
+            the v1/v2/v3 labels, which sit on solid pills inside the rows. */}
+        <path d="M176 105 H214 M214 69 V161 M214 69 H244 M214 115 H244 M214 161 H244" fill="none" stroke={c} strokeWidth="2.5" className="pa-flow" />
+        {[69, 115, 161].map((y) => (
+          <circle key={y} cx="214" cy={y} r="3.5" fill={c} />
+        ))}
         {/* version history rows */}
         {["v1 · 2024", "v2 · 2025", "v3 · now"].map((t, i) => (
-          <g key={t} className="pa-bob" style={{ animationDelay: `${i * 0.6}s` }}>
+          <g key={t}>
             <rect x="244" y={52 + i * 46} width="132" height="34" rx="8" fill={c} opacity={0.1 + i * 0.14} />
             <rect x="244" y={52 + i * 46} width="132" height="34" rx="8" fill="none" stroke={c} strokeWidth="2.2" />
-            <text x="310" y={74 + i * 46} textAnchor="middle" fontSize="13" fontFamily="ui-monospace, monospace" fill={c}>
+            <rect x="262" y={59 + i * 46} width="96" height="20" rx="10" fill="#ffffff" opacity="0.88" />
+            <text x="310" y={74 + i * 46} textAnchor="middle" fontSize="13" fontWeight="700" fontFamily="ui-monospace, monospace" fill={c}>
               {t}
             </text>
           </g>
@@ -251,13 +262,13 @@ function GenericScene({ c, title }: { c: string; title: string }) {
       <text x="213" y="122" textAnchor="middle" fontSize="22" fontWeight="bold" fill={c}>
         {title.replace(/[^A-Za-z ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("")}
       </text>
-      <g className="pa-spin" style={{ transformOrigin: "213px 112px" }}>
+      <g className="pa-spin" style={{ transformOrigin: "center" }}>
         <circle cx="213" cy="112" r="74" fill="none" stroke={c} strokeWidth="1.6" strokeDasharray="4 8" opacity="0.55" />
         <circle cx="213" cy="38" r="8" fill={c} />
         <circle cx="277" cy="149" r="6" fill={c} opacity="0.7" />
         <circle cx="149" cy="149" r="6" fill={c} opacity="0.7" />
       </g>
-      <g className="pa-spin-rev" style={{ transformOrigin: "213px 112px" }}>
+      <g className="pa-spin-rev" style={{ transformOrigin: "center" }}>
         <circle cx="213" cy="112" r="98" fill="none" stroke={c} strokeWidth="1.2" strokeDasharray="2 10" opacity="0.35" />
         <circle cx="311" cy="112" r="5" fill={c} opacity="0.8" />
       </g>
@@ -291,14 +302,25 @@ export default function ProjectAnimation({
   const c = CATEGORY_COLORS[project.category] ?? "#334155";
   const slug = project.slug.toLowerCase();
 
+  // Admin-chosen diagram wins; "auto" derives from the field/category
+  // (with the original six projects keeping their specific scenes).
+  const chosen = (project.diagramType || "auto").toLowerCase();
+  const cat = project.category.toLowerCase();
   let scene: React.ReactNode;
-  if (slug.includes("asan") || slug.includes("tijarat")) scene = <EscrowScene c={c} />;
+  if (chosen === "escrow") scene = <EscrowScene c={c} />;
+  else if (chosen === "satellite") scene = <SatelliteScene c={c} />;
+  else if (chosen === "chain") scene = <ChainScene c={c} />;
+  else if (chosen === "weather") scene = <PipelineScene c={c} variant="weather" />;
+  else if (chosen === "scd") scene = <PipelineScene c={c} variant="scd" />;
+  else if (chosen === "pipeline") scene = <PipelineScene c={c} variant="merge" />;
+  else if (chosen === "generic") scene = <GenericScene c={c} title={project.title} />;
+  else if (slug.includes("asan") || slug.includes("tijarat")) scene = <EscrowScene c={c} />;
   else if (slug.includes("kucip")) scene = <SatelliteScene c={c} />;
-  else if (slug.includes("blockchain") || slug.includes("chain")) scene = <ChainScene c={c} />;
   else if (slug.includes("weather")) scene = <PipelineScene c={c} variant="weather" />;
   else if (slug.includes("snowflake") || slug.includes("scd")) scene = <PipelineScene c={c} variant="scd" />;
-  else if (slug.includes("atliqon") || slug.includes("pipeline") || slug.includes("data"))
-    scene = <PipelineScene c={c} variant="merge" />;
+  else if (cat.includes("blockchain") || cat.includes("chain")) scene = <ChainScene c={c} />;
+  else if (cat.includes("data")) scene = <PipelineScene c={c} variant="merge" />;
+  else if (cat.includes("full")) scene = <EscrowScene c={c} />;
   else scene = <GenericScene c={c} title={project.title} />;
 
   return (

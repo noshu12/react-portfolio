@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { SiteData } from "@/lib/types";
+import { getFields, nameParts, numberWord, marqueeWords, settingText } from "@/lib/site-dynamic";
 import { splitLines, splitList } from "@/lib/types";
-import { ContactForm, CvButton, DesignPreviewStrip, FIELD_INFO, HoverMedia, MobileNav, PortraitImage, ProjectLinks, ProjectTitleLink, Reveal, SocialLinks, StatsRow } from "./shared";
+import { ContactForm, CvButton, DesignPreviewStrip, HoverMedia, MobileNav, PortraitImage, ProjectLinks, ProjectTitleLink, Reveal, SocialLinks, StatsRow } from "./shared";
 
 const GREEN = "#33ff66";
 const BRIGHT = "#7dffab";
@@ -113,6 +114,7 @@ function CodeRain() {
 /** Working mini-terminal (preview): real commands, data-driven answers. */
 function MiniTerminal({ data }: { data: SiteData }) {
   const s = data.settings;
+  const fields = getFields(data);
   const [lines, setLines] = useState<string[]>([
     "Welcome to noushadOS. Type help to see what this terminal can do.",
   ]);
@@ -140,7 +142,7 @@ function MiniTerminal({ data }: { data: SiteData }) {
         reply = "available commands: whoami · fields · work · about · skills · experience · contact · cv · github · email · ls · clear";
         break;
       case "whoami":
-        reply = `${s.name} — ${FIELD_INFO.map((f) => f.name).join(" / ")}. ${s.tagline}`;
+        reply = `${s.name} — ${fields.map((f) => f.name).join(" / ")}. ${s.tagline}`;
         break;
       case "ls":
         reply = `fields/  work/  about.txt  skills/  experience.log  contact/  ${data.featured.map((p) => p.slug).join("/  ")}`;
@@ -223,7 +225,9 @@ function MiniTerminal({ data }: { data: SiteData }) {
 
 export default function RetroTerminal({ data }: { data: SiteData; entryKey?: number }) {
   const s = data.settings;
-  const role = FIELD_INFO.map((f) => f.name).join(" / ");
+  const fields = getFields(data);
+  const nm = nameParts(data);
+  const role = fields.map((f) => f.name).join(" / ");
   const [typed, setTyped] = useState("");
   const [clock, setClock] = useState("--:--:--");
 
@@ -251,7 +255,7 @@ export default function RetroTerminal({ data }: { data: SiteData; entryKey?: num
     return () => clearTimeout(timer);
   }, [role]);
 
-  const marquee = [...FIELD_INFO.map((f) => f.name), "Smart Contracts", "Web Products", "Data Pipelines", "Systems, not screens"];
+  const marquee = marqueeWords(data);
 
   return (
     <main className="relative overflow-x-clip bg-[#020604] font-mono text-[#c9f5d6]">
@@ -293,7 +297,7 @@ export default function RetroTerminal({ data }: { data: SiteData; entryKey?: num
               {[
                 "phosphor display ....... ready",
                 `profile loaded ......... ${s.name.toLowerCase().replace(/\s+/g, ".")}`,
-                `fields mounted ......... ${FIELD_INFO.map((f) => f.name.toLowerCase()).join(" / ")}`,
+                `fields mounted ......... ${fields.map((f) => f.name.toLowerCase()).join(" / ")}`,
               ].map((l, i) => (
                 <div key={l} className={`fade-up ${i === 1 ? "d1" : i === 2 ? "d2" : ""} break-words`}>
                   [<span style={{ color: GREEN }}> OK </span>] {l}
@@ -305,8 +309,8 @@ export default function RetroTerminal({ data }: { data: SiteData; entryKey?: num
               <div className="min-w-0 max-[641px]:contents">
                 <Prompt>whoami</Prompt>
                 <h1 className="mt-3 leading-[1.02] max-[641px]:order-2 font-extrabold tracking-[-0.015em] uppercase" style={{ color: BRIGHT, textShadow: "0 0 14px rgba(51,255,102,0.45), 0 0 42px rgba(51,255,102,0.16)" }}>
-                  <span className="hero-line"><span className="text-[clamp(2.375rem,9vw,6rem)]"><span style={{ color: GREEN }}>&gt;</span> Noushad</span></span>
-                  <span className="hero-line d1"><span className="text-[clamp(2.375rem,9vw,6rem)]">Alam<span className="blink-caret ml-2 inline-block h-[0.72em] w-[0.34em] align-[-0.06em] shadow-[0_0_12px_rgba(51,255,102,0.8)]" style={{ background: GREEN }} aria-hidden="true" /></span></span>
+                  <span className="hero-line"><span className="text-[clamp(2.375rem,9vw,6rem)]"><span style={{ color: GREEN }}>&gt;</span> {nm.first}</span></span>
+                  <span className="hero-line d1"><span className="text-[clamp(2.375rem,9vw,6rem)]">{nm.rest}<span className="blink-caret ml-2 inline-block h-[0.72em] w-[0.34em] align-[-0.06em] shadow-[0_0_12px_rgba(51,255,102,0.8)]" style={{ background: GREEN }} aria-hidden="true" /></span></span>
                 </h1>
                 <p className="fade-up d2 mt-5 min-h-[1.7em] max-[641px]:order-4 text-[clamp(1rem,2.6vw,1.45rem)] font-bold text-[#c9f5d6]" aria-label={role}>
                   <span style={{ color: GREEN }}>&gt;</span>{" "}
@@ -355,7 +359,7 @@ export default function RetroTerminal({ data }: { data: SiteData; entryKey?: num
             </div>
 
             <section aria-label="Proof in numbers" className="relative mt-14">
-              <StatsRow
+              <StatsRow data={data}
                 className="overflow-hidden rounded-[10px] border"
                 itemClassName="border-[rgba(51,255,102,0.12)] p-4 odd:border-r max-md:[&:nth-child(-n+2)]:border-b md:border-r md:last:border-r-0 sm:p-6"
                 numberClassName="text-[clamp(1.75rem,4.6vw,3.25rem)] leading-none font-extrabold text-[#7dffab] [text-shadow:0_0_14px_rgba(51,255,102,0.45)] tabular-nums"
@@ -377,12 +381,12 @@ export default function RetroTerminal({ data }: { data: SiteData; entryKey?: num
 
         {/* Fields */}
         <section id="fields" className="scroll-mt-20 pt-11 sm:pt-16">
-          <Prompt>ls ~/fields <span style={{ color: FAINT }}># three fields, one builder</span></Prompt>
+          <Prompt>ls ~/fields <span style={{ color: FAINT }}># {numberWord(fields.length).toLowerCase()} fields, one builder</span></Prompt>
           <h2 className="mt-3 text-[clamp(1.75rem,5.2vw,3.25rem)] leading-[1.12] font-extrabold" style={{ color: BRIGHT, textShadow: "0 0 14px rgba(51,255,102,0.45)" }}>
             <span style={{ color: FAINT, textShadow: "none" }}>##</span> Where the three meet
           </h2>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {FIELD_INFO.map((f, i) => (
+            {fields.map((f, i) => (
               <Reveal key={f.name} delay={i * 80}>
                 <article className="h-full overflow-hidden rounded-[10px] border transition duration-300 hover:-translate-y-[5px] hover:border-[rgba(51,255,102,0.5)] hover:shadow-[0_26px_54px_rgba(0,0,0,0.6),0_0_34px_rgba(51,255,102,0.12)]" style={{ borderColor: LINE, background: PANEL }}>
                   <WindowBar title={`~/fields/${f.name.toLowerCase().replace(/\s+/g, "-")}.txt`} />
@@ -429,7 +433,7 @@ export default function RetroTerminal({ data }: { data: SiteData; entryKey?: num
                         <li key={t} className="rounded-full border px-2.5 py-1 text-xs transition hover:bg-[#33ff66] hover:text-[#02120a]" style={{ borderColor: LINE, color: DIM, background: "rgba(51,255,102,0.04)" }}>{t}</li>
                       ))}
                     </ul>
-                    <ProjectLinks project={p} className="mt-auto pt-4 font-bold text-[#7dffab]" />
+                    <ProjectLinks project={p} github={s.github} className="mt-auto pt-4 font-bold text-[#7dffab]" />
                   </div>
                 </article>
               </Reveal>
@@ -444,7 +448,7 @@ export default function RetroTerminal({ data }: { data: SiteData; entryKey?: num
                     <span style={{ color: GREEN }}>&gt;</span>
                     <span className="font-bold" style={{ color: BRIGHT }}><ProjectTitleLink project={p}>{p.slug}/</ProjectTitleLink></span>
                     <span style={{ color: DIM }}>— {p.description}</span>
-                    <ProjectLinks project={p} className="w-full pl-6 text-sm font-bold text-[#7dffab]" />
+                    <ProjectLinks project={p} github={s.github} className="w-full pl-6 text-sm font-bold text-[#7dffab]" />
                   </li>
                 ))}
               </ul>
@@ -547,7 +551,7 @@ export default function RetroTerminal({ data }: { data: SiteData; entryKey?: num
         </section>
       </div>
 
-      <DesignPreviewStrip dark />
+      <DesignPreviewStrip data={data} dark />
 
       {/* Contact */}
       <section id="contact" className="relative mx-auto max-w-[1180px] scroll-mt-20 px-4 pb-4 sm:px-6">
@@ -574,7 +578,7 @@ export default function RetroTerminal({ data }: { data: SiteData; entryKey?: num
             />
           </div>
           <footer className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-dashed pt-6 text-xs" style={{ borderColor: LINE, color: FAINT }}>
-            <span>exit 0 — © {new Date().getFullYear()} {s.name} · Systems, not screens</span>
+            <span>exit 0 — © {new Date().getFullYear()} {s.name} · {settingText(data, "footerText", "Systems, not screens")}</span>
             <a href="#top" className="transition hover:text-[#7dffab]">back_to_top ↑</a>
           </footer>
         </div>

@@ -30,6 +30,7 @@ export const RESOURCES: Record<string, ResourceConfig> = {
       codeUrl: "string",
       imageUrl: "string",
       videoUrl: "string",
+      diagramType: "string",
       featured: "boolean",
       sortOrder: "int",
     },

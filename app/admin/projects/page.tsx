@@ -13,8 +13,15 @@ export default function AdminProjectsPage() {
         {
           name: "category",
           label: "Field",
+          placeholder: "Blockchain, Full-Stack, Data Engineering…",
+          help: "Type any field name. A new name creates a new field everywhere on the site.",
+        },
+        {
+          name: "diagramType",
+          label: "Animated diagram",
           type: "select",
-          options: ["Blockchain", "Full-Stack", "Data Engineering"],
+          options: ["auto", "escrow", "satellite", "chain", "pipeline", "weather", "scd", "generic"],
+          help: "Shown when there is no screenshot/video. Auto picks from the field.",
         },
         { name: "description", label: "Description", type: "textarea", required: true, placeholder: "What it is, what it does, the proof." },
         { name: "techStack", label: "Tech stack", placeholder: "React, Node.js, MongoDB", help: "Comma-separated." },

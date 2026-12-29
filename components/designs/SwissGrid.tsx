@@ -3,12 +3,12 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
 import type { SiteData } from "@/lib/types";
+import { displayName, getFields, marqueeWords, settingText } from "@/lib/site-dynamic";
 import { splitLines, splitList } from "@/lib/types";
 import {
   ContactForm,
   CvButton,
   DesignPreviewStrip,
-  FIELD_INFO,
   HoverMedia,
   MobileNav,
   PortraitImage,
@@ -153,14 +153,10 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
   }, [entryKey]);
 
   const s = data.settings;
-  const [firstName, ...restName] = (s.name || "Noushad Alam").split(" ");
-  const lastName = restName.join(" ") || "Alam";
-  const marquee = [
-    ...FIELD_INFO.map((f) => f.name),
-    "Smart Contracts",
-    "Pipelines",
-    "Products",
-  ];
+  const fields = getFields(data);
+  const [firstName, ...restName] = displayName(data).split(" ");
+  const lastName = restName.join(" ");
+  const marquee = marqueeWords(data);
 
   return (
     <main
@@ -318,12 +314,12 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
 
         <div className="swiss-hero-sub mt-6 grid items-start gap-6 sm:mt-10 min-[641px]:grid-cols-2 min-[641px]:gap-10 lg:grid-cols-12 lg:gap-12">
           <p className="text-[clamp(1.35rem,2.6vw,2.9rem)] leading-[1.12] font-semibold tracking-tight uppercase min-w-0 lg:col-span-5">
-            {FIELD_INFO.map((f, i) => (
+            {fields.map((f, i) => (
               <span key={f.name} className="block">
-                <span style={i === FIELD_INFO.length - 1 ? { color: RED } : undefined}>
+                <span style={i === fields.length - 1 ? { color: RED } : undefined}>
                   {f.name}
                 </span>
-                {i < FIELD_INFO.length - 1 && (
+                {i < fields.length - 1 && (
                   <span className="font-bold" style={{ color: RED }} aria-hidden="true"> /</span>
                 )}
               </span>
@@ -385,7 +381,7 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
 
       {/* Stats */}
       <section aria-label="Proof in numbers" className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-16">
-        <StatsRow
+        <StatsRow data={data}
           className="border-b-2 border-[#111111]"
           itemClassName="min-w-0 border-black/15 px-4 py-5 sm:py-7 max-md:odd:border-r max-md:[&:nth-child(-n+2)]:border-b sm:px-6 md:border-l md:first:border-l-0 md:first:pl-0"
           numberClassName="text-[clamp(1.75rem,6vw,5.25rem)] leading-none font-black tracking-[-0.04em]"
@@ -398,7 +394,7 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
       <section id="work" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 pt-11 sm:px-8 sm:pt-12 lg:px-16">
         <SecHead
           index="01"
-          title={<>Selected<br className="sm:hidden" /> Work</>}
+          title={<>{settingText(data, "headingWork", "Selected Work")}</>}
           note={`${String(data.featured.length).padStart(2, "0")} builds. Each one real, tested, and finished.`}
         />
         <div className="mt-8 grid gap-px border-2 border-[#111111] bg-black/20 md:grid-cols-2 lg:grid-cols-12">
@@ -434,7 +430,7 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
                     </li>
                   ))}
                 </ul>
-                <ProjectLinks project={p} className="mt-3 text-sm font-extrabold tracking-wide uppercase" />
+                <ProjectLinks project={p} github={s.github} className="mt-3 text-sm font-extrabold tracking-wide uppercase" />
               </article>
             </Reveal>
           ))}
@@ -456,7 +452,7 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
                     <div className="min-w-0">
                       <h4 className="text-[clamp(1.15rem,2.4vw,1.75rem)] font-extrabold tracking-tight break-words uppercase"><ProjectTitleLink project={p} /></h4>
                       <p className="mt-0.5 text-sm text-black/70 transition-colors duration-300 group-hover:text-white/85">{p.description}</p>
-                      <ProjectLinks project={p} className="mt-1.5 text-[13px] font-extrabold tracking-wide uppercase" />
+                      <ProjectLinks project={p} github={s.github} className="mt-1.5 text-[13px] font-extrabold tracking-wide uppercase" />
                     </div>
                     <span className="hidden text-[11px] font-extrabold tracking-[0.18em] uppercase sm:block">{p.category}</span>
                   </div>
@@ -471,7 +467,7 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
       <section id="fields" className="mx-auto max-w-[1440px] scroll-mt-24 px-5 pt-11 sm:px-8 sm:pt-20 lg:px-16">
         <SecHead index="02" title="Three Fields" note="Depth in each. No surface-level claims." />
         <div className="mt-8 grid gap-px border-2 border-[#111111] bg-black/20 md:grid-cols-3">
-          {FIELD_INFO.map((f, i) => (
+          {fields.map((f, i) => (
             <Reveal key={f.name} delay={i * 80} className="min-w-0">
               <div className="group h-full bg-white p-6 sm:p-8">
                 <span className="block h-2.5 w-14 bg-[#111111] transition-all duration-500 group-hover:w-full group-hover:bg-[#e30613]" aria-hidden="true" />
@@ -609,7 +605,7 @@ export default function SwissGrid({ data, entryKey = 0 }: { data: SiteData; entr
         </div>
       </section>
 
-      <DesignPreviewStrip />
+      <DesignPreviewStrip data={data} />
 
       {/* Contact */}
       <section id="contact" className="scroll-mt-16 bg-[#111111] text-white">
