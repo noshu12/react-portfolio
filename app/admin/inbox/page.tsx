@@ -62,7 +62,7 @@ export default function AdminInboxPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-black tracking-tight">Inbox</h1>
+      <h1 className="text-3xl font-black tracking-tight sm:text-4xl">Inbox</h1>
       <p className="mt-1 max-w-xl text-neutral-600">
         Contact-form messages from the website. {loading ? "Loading…" : unread > 0 ? `${unread} unread.` : "All read."} Messages are
         always saved here; email copies also arrive once the free Resend key is added (see README).
@@ -81,7 +81,7 @@ export default function AdminInboxPage() {
           <ul className="divide-y divide-neutral-100">
             {messages.map((m) => (
               <li key={m.id} className={m.isRead ? "" : "bg-[#c8f31d]/10"}>
-                <button type="button" onClick={() => open(m)} className="flex w-full items-center justify-between gap-4 px-6 py-4 text-left">
+                <button type="button" onClick={() => open(m)} className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left transition hover:bg-neutral-50 sm:px-6">
                   <div className="min-w-0">
                     <p className={`truncate ${m.isRead ? "font-medium" : "font-black"}`}>
                       {m.name} <span className="font-normal text-neutral-500">· {m.email}</span>

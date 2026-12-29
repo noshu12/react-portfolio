@@ -30,8 +30,8 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-neutral-950 px-5 text-white">
-      <form onSubmit={onSubmit} className="w-full max-w-sm rounded-3xl bg-white/[0.04] p-8 ring-1 ring-white/15">
+    <main className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_top,#2a3305,#0a0a0a_55%)] px-5 py-10 text-white">
+      <form onSubmit={onSubmit} className="w-full max-w-sm rounded-3xl bg-white/[0.04] p-7 shadow-2xl ring-1 ring-white/15 backdrop-blur sm:p-8">
         <p className="font-mono text-[11px] tracking-[0.3em] text-white/50 uppercase">Portfolio</p>
         <h1 className="mt-2 text-3xl font-black tracking-tight">Admin login</h1>
         <label htmlFor="password" className="mt-7 mb-1.5 block text-sm font-medium text-white/70">

@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { authConfigProblem } from "./security";
 
 const COOKIE_NAME = "portfolio_admin_session";
-const MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
+const MAX_AGE_SECONDS = 60 * 60 * 24; // 1 day, then auto logout
 
 export { authConfigProblem };
 

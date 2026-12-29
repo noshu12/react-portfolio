@@ -53,7 +53,8 @@ export default function AdminDashboardPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-black tracking-tight">Dashboard</h1>
+      <p className="font-mono text-[11px] font-bold tracking-[0.25em] text-neutral-500 uppercase">Overview</p>
+      <h1 className="mt-1 text-3xl font-black tracking-tight sm:text-4xl">Dashboard</h1>
       <p className="mt-1 max-w-xl text-neutral-600">
         Everything here feeds all 7 designs at once. Change it once, it changes everywhere — no Firebase, no code.
       </p>
@@ -75,10 +76,10 @@ export default function AdminDashboardPage() {
             <Link
               key={label}
               href={href}
-              className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-neutral-200 transition hover:-translate-y-0.5 hover:shadow-md"
+              className="group rounded-3xl border-t-4 border-t-[#c8f31d] bg-white p-6 shadow-sm ring-1 ring-neutral-200 transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-neutral-900"
             >
               <p className="text-4xl font-black tracking-tight">{value}</p>
-              <p className="mt-1 font-medium text-neutral-600">{label}</p>
+              <p className="mt-1 font-medium text-neutral-600">{label} <span aria-hidden="true" className="opacity-0 transition group-hover:opacity-100">→</span></p>
             </Link>
           ))}
         </div>

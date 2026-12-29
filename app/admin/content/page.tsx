@@ -3,15 +3,13 @@
 import { useEffect, useState } from "react";
 
 const inputClass =
-  "w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 outline-none focus:border-neutral-900";
+  "w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] outline-none transition placeholder:text-neutral-400 focus:border-neutral-900 focus:ring-4 focus:ring-[#c8f31d]/30";
 const labelClass = "mb-1.5 block text-sm font-semibold";
 
-// File upload is disabled on the live site (Vercel) — paste a link there.
-// Setting NEXT_PUBLIC_DISABLE_UPLOADS=1 hides the file inputs
-// (the API also returns 501 in production; this is only UI cleanup).
-const uploadsDisabled = process.env.NEXT_PUBLIC_DISABLE_UPLOADS === "1";
-const uploadNote =
-  "Uploads are disabled on the live site — paste a photo/CV link instead. File upload only works locally.";
+// Uploads always show. Server stores live files in Supabase Storage;
+// if storage setup is pending it returns a clear setup message and
+// pasting a link above still works. No disable flag hides this.
+const uploadNote = "Upload a file, or paste a link above. Live files are stored in Supabase Storage.";
 
 export default function AdminContentPage() {
   const [form, setForm] = useState<Record<string, string>>({});
@@ -72,11 +70,11 @@ export default function AdminContentPage() {
     }
   }
 
-  if (loading) return <p className="text-neutral-500">Loading…</p>;
+  if (loading) return <div className="animate-pulse rounded-3xl bg-white p-8 shadow-sm ring-1 ring-neutral-200" aria-label="Loading site content"><div className="h-8 w-48 rounded bg-neutral-200" /><div className="mt-6 grid gap-5 sm:grid-cols-2">{Array.from({length:6}).map((_,i)=><div key={i} className="h-16 rounded-xl bg-neutral-100" />)}</div></div>;
 
   return (
     <div>
-      <h1 className="text-3xl font-black tracking-tight">Site content</h1>
+      <h1 className="text-3xl font-black tracking-tight sm:text-4xl">Site content</h1>
       <p className="mt-1 max-w-xl text-neutral-600">
         Hero text, about, contact details, photo and CV — shared by all 7 designs.
       </p>
@@ -88,7 +86,7 @@ export default function AdminContentPage() {
         <p className="mt-5 rounded-xl border border-red-600/40 bg-red-50 px-4 py-3 font-medium text-red-900">{error}</p>
       )}
 
-      <form onSubmit={save} className="mt-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-neutral-200 sm:p-8">
+      <form onSubmit={save} className="mt-6 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-neutral-200 sm:p-8">
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="name" className={labelClass}>Name</label>
@@ -226,7 +224,7 @@ export default function AdminContentPage() {
           <div>
             <label htmlFor="photoUrl" className={labelClass}>Photo</label>
             <input id="photoUrl" value={form.photoUrl ?? ""} onChange={(e) => set("photoUrl", e.target.value)} className={inputClass} placeholder="/noushad.jpg or paste a URL" />
-            {!uploadsDisabled && (
+            <label className="mt-2 block cursor-pointer rounded-xl border border-dashed border-neutral-300 bg-neutral-50 px-4 py-3 text-center text-sm font-bold transition hover:border-neutral-900">Choose file<span className="block text-xs font-medium text-neutral-500">or paste a link above</span>
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp,image/gif"
@@ -235,9 +233,9 @@ export default function AdminContentPage() {
                   const file = e.target.files?.[0];
                   if (file) upload("photoUrl", "image", file);
                 }}
-                className="mt-2 w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-neutral-950 file:px-4 file:py-2 file:font-semibold file:text-white"
+                className="sr-only"
               />
-            )}
+            </label>
             <p className="mt-1.5 text-xs text-neutral-500">{uploadNote}</p>
             {form.photoUrl && (
               // eslint-disable-next-line @next/next/no-img-element
@@ -247,7 +245,7 @@ export default function AdminContentPage() {
           <div>
             <label htmlFor="cvUrl" className={labelClass}>CV (PDF)</label>
             <input id="cvUrl" value={form.cvUrl ?? ""} onChange={(e) => set("cvUrl", e.target.value)} className={inputClass} placeholder="Upload your Master CV PDF below" />
-            {!uploadsDisabled && (
+            <label className="mt-2 block cursor-pointer rounded-xl border border-dashed border-neutral-300 bg-neutral-50 px-4 py-3 text-center text-sm font-bold transition hover:border-neutral-900">Choose file<span className="block text-xs font-medium text-neutral-500">or paste a link above</span>
               <input
                 type="file"
                 accept="application/pdf"
@@ -256,9 +254,9 @@ export default function AdminContentPage() {
                   const file = e.target.files?.[0];
                   if (file) upload("cvUrl", "pdf", file);
                 }}
-                className="mt-2 w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-neutral-950 file:px-4 file:py-2 file:font-semibold file:text-white"
+                className="sr-only"
               />
-            )}
+            </label>
             <p className="mt-1.5 text-xs text-neutral-500">{uploadNote}</p>
             <p className="mt-1.5 text-xs text-neutral-500">
               {form.cvUrl ? "Uploaded CV is live on the site (it replaces the built-in Master CV)." : "No uploaded CV — the site serves the Master CV at /cv.pdf until you upload a newer one here."}

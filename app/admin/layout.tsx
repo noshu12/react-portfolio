@@ -5,14 +5,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const NAV = [
-  ["Dashboard", "/admin"],
-  ["Projects", "/admin/projects"],
-  ["Skills", "/admin/skills"],
-  ["Experience", "/admin/experience"],
-  ["Education", "/admin/education"],
-  ["Certifications", "/admin/certifications"],
-  ["Site Content", "/admin/content"],
-  ["Inbox", "/admin/inbox"],
+  ["Dashboard", "/admin", "◈"],
+  ["Projects", "/admin/projects", "▦"],
+  ["Skills", "/admin/skills", "✦"],
+  ["Experience", "/admin/experience", "◉"],
+  ["Education", "/admin/education", "◎"],
+  ["Certifications", "/admin/certifications", "⬢"],
+  ["Site Content", "/admin/content", "✎"],
+  ["Inbox", "/admin/inbox", "✉"],
 ] as const;
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -44,7 +44,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (isLogin) return <>{children}</>;
   if (!authed) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-neutral-100 font-mono text-sm tracking-widest text-neutral-500 uppercase" role="status">
+      <div className="flex min-h-screen items-center justify-center bg-[#f4f4f0] font-mono text-sm tracking-widest text-neutral-500 uppercase" role="status">
         Checking session…
       </div>
     );
@@ -56,12 +56,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div className="min-h-screen w-full min-w-0 overflow-x-clip bg-neutral-100 text-neutral-900 lg:flex">
-      <aside className="bg-neutral-950 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col">
-        <div className="flex items-center justify-between px-5 py-5">
+    <div className="min-h-screen w-full min-w-0 overflow-x-clip bg-[#f4f4f0] text-neutral-900 lg:flex">
+      <aside className="bg-neutral-950 text-white shadow-xl lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-72 lg:shrink-0 lg:flex-col">
+        <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
           <div>
             <p className="font-black tracking-tight uppercase">{adminName}</p>
-            <p className="font-mono text-[11px] tracking-[0.25em] text-white/50 uppercase">Admin panel</p>
+            <p className="mt-0.5 font-mono text-[11px] tracking-[0.25em] text-[#c8f31d] uppercase">Admin panel · live</p>
           </div>
           <button
             type="button"
@@ -72,17 +72,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </button>
         </div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-4 lg:flex-col lg:overflow-visible lg:px-3">
-          {NAV.map(([label, href]) => {
+          {NAV.map(([label, href, icon]) => {
             const active = href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
             return (
               <Link
                 key={href}
                 href={href}
-                className={`flex items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-sm font-medium whitespace-nowrap transition ${
-                  active ? "bg-white text-black" : "text-white/75 hover:bg-white/10 hover:text-white"
+                className={`flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-[#c8f31d] ${
+                  active ? "bg-[#c8f31d] text-black shadow-sm" : "text-white/75 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                {label}
+                <span className="flex items-center gap-3"><span aria-hidden="true" className="w-4 text-center">{icon}</span>{label}</span>
                 {label === "Inbox" && unread > 0 && (
                   <span className="rounded-full bg-[#c8f31d] px-2 py-0.5 text-xs font-black text-black">{unread}</span>
                 )}
@@ -106,7 +106,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* flex-1 + min-w-0: main takes only the space left beside the
           sidebar. w-full here made main 100% wide PLUS the 256px sidebar,
           pushing "+ Add new" and the cards off the right edge. */}
-      <main className="mx-auto w-full max-w-5xl min-w-0 flex-1 px-5 py-8 sm:px-8">{children}</main>
+      <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-10">{children}</main>
     </div>
   );
 }
