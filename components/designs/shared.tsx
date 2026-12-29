@@ -337,9 +337,10 @@ export function ProjectLinks({
   className?: string;
 }) {
   const live = isRealProjectUrl(project.liveUrl) ? project.liveUrl : "";
-  // GitHub link always shows in the grid: project repo first, else the
-  // owner's GitHub profile from admin settings.
-  const code = isRealProjectUrl(project.codeUrl) ? project.codeUrl : github;
+  // GitHub link in the grid is the PROJECT's repo link from admin,
+  // never the owner's profile. No repo link in admin = no GitHub link.
+  void github;
+  const code = isRealProjectUrl(project.codeUrl) ? project.codeUrl : "";
   if (!live && !code) return null;
   return (
     <div className={`project-links relative z-[2] flex flex-wrap gap-4 ${className}`}>
